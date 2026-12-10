@@ -1,0 +1,101 @@
+{% extends "base.html" %}
+{% from "partials/icons.html" import icon %}
+{% block title %}Profile{% endblock %}
+
+{% block content %}
+<section class="page-head">
+  <div>
+    <p class="eyebrow">Your account</p>
+    <h1>Profile</h1>
+    <p class="page-head__sub">Keep your details current and your account secure.</p>
+  </div>
+</section>
+
+<section class="profile-hero card">
+  <span class="avatar avatar--xl">{{ current_user.full_name|initials }}</span>
+  <div class="profile-hero__main">
+    <div class="profile-hero__name">
+      <h2>{{ current_user.full_name }}</h2>
+      <span class="status status--completed"><span class="status__dot"></span>Active</span>
+    </div>
+    <p>{{ current_user.email }}</p>
+    <div class="profile-hero__meta">
+      <span>{{ icon("calendar") }} Member since {{ current_user.created_at|date_only }}</span>
+      <span>{{ icon("card") }} {{ current_account.account_number|mask_account }}</span>
+      <span>{{ icon("wallet") }} {{ current_account.balance_minor|money }}</span>
+    </div>
+  </div>
+  <a class="btn btn--outline" href="{{ url_for('profile.change_password') }}">{{ icon("lock") }} Change password</a>
+</section>
+
+<div class="profile-layout">
+  <section class="card">
+    <div class="card__head">
+      <div>
+        <p class="card__eyebrow">Personal details</p>
+        <h2 class="card__title">Edit your profile</h2>
+      </div>
+    </div>
+
+    <form class="form" method="post" action="{{ url_for('profile.index') }}" novalidate>
+      <input type="hidden" name="_csrf_token" value="{{ csrf_token() }}">
+
+      <div class="field">
+        <label for="full_name">Full name</label>
+        <input class="input" type="text" id="full_name" name="full_name" value="{{ form.full_name }}"
+               autocomplete="name" maxlength="80" required
+               {% if errors.full_name %}aria-invalid="true" aria-describedby="name-error"{% endif %}>
+        {% if errors.full_name %}<p class="field__error" id="name-error">{{ errors.full_name }}</p>{% endif %}
+      </div>
+
+      <div class="form-row">
+        <div class="field">
+          <label for="email">Email address</label>
+          <input class="input" type="email" id="email" value="{{ current_user.email }}" disabled>
+          <p class="field__hint">Email is used for login and can't be changed in this demo.</p>
+        </div>
+        <div class="field">
+          <label for="phone">Phone <span class="field__optional">optional</span></label>
+          <input class="input" type="tel" id="phone" name="phone" value="{{ form.phone }}"
+                 autocomplete="tel" inputmode="tel" placeholder="+91 98765 43210"
+                 {% if errors.phone %}aria-invalid="true" aria-describedby="phone-error"{% endif %}>
+          {% if errors.phone %}<p class="field__error" id="phone-error">{{ errors.phone }}</p>{% endif %}
+        </div>
+      </div>
+
+      <div class="form-actions">
+        <button class="btn btn--primary" type="submit">{{ icon("check") }} Save changes</button>
+      </div>
+    </form>
+  </section>
+
+  <aside class="profile-aside">
+    <section class="card">
+      <h2 class="card__title card__title--sm">Security</h2>
+      <div class="link-list">
+        <a class="link-list__item" href="{{ url_for('profile.change_password') }}">
+          <span class="link-list__icon">{{ icon("lock") }}</span>
+          <span><strong>Change password</strong><small>Update your login details</small></span>
+          {{ icon("chevron-right") }}
+        </a>
+        <a class="link-list__item" href="{{ url_for('profile.security') }}">
+          <span class="link-list__icon">{{ icon("clock") }}</span>
+          <span><strong>Security activity</strong><small>Recent logins and IP addresses</small></span>
+          {{ icon("chevron-right") }}
+        </a>
+        <a class="link-list__item" href="{{ url_for('beneficiaries.index') }}">
+          <span class="link-list__icon">{{ icon("users") }}</span>
+          <span><strong>Beneficiaries</strong><small>People you can pay quickly</small></span>
+          {{ icon("chevron-right") }}
+        </a>
+      </div>
+    </section>
+
+    <section class="card danger-card">
+      <h2 class="card__title card__title--sm">Close your account</h2>
+      <p>Closing is permanent. Any remaining virtual balance must be cleared first.</p>
+      <a class="btn btn--danger-outline btn--sm" href="{{ url_for('profile.close_account') }}">Review closure</a>
+    </section>
+  </aside>
+</div>
+{% endblock %}

@@ -1,0 +1,66 @@
+{% from "partials/icons.html" import icon %}
+{% macro transaction_table(transactions, show_balance=True) %}
+  <div class="table-scroll">
+    <table class="data-table tx-table">
+      <thead>
+        <tr>
+          <th scope="col">Date</th>
+          <th scope="col">Description</th>
+          <th scope="col">Type</th>
+          <th scope="col" class="num">Amount</th>
+          {% if show_balance %}<th scope="col" class="num col-balance">Balance</th>{% endif %}
+          <th scope="col" class="col-status">Status</th>
+          <th scope="col"><span class="sr-only">Receipt</span></th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for tx in transactions %}
+          <tr>
+            <td class="col-date">{{ tx.created_at|dt }}</td>
+            <td class="col-desc">
+              <a class="tx-desc__link" href="{{ url_for('transactions.receipt', reference=tx.reference) }}">{{ tx.description }}</a>
+              <span class="tx-desc__meta">
+                {{ tx.category or "Money movement" }}{% if tx.note %} &middot; {{ tx.note|truncate(46) }}{% endif %}
+              </span>
+            </td>
+            <td class="col-type">
+              <span class="tx-badge tx-badge--{{ tx.type }}">
+                {% if tx.type == "credit" %}{{ icon("arrow-down-left") }}{% else %}{{ icon("arrow-up-right") }}{% endif %}
+                {{ "Credit" if tx.type == "credit" else "Debit" }}
+              </span>
+            </td>
+            <td class="num col-amount">
+              <span class="amount amount--{{ tx.type }}">
+                {{ "+" if tx.type == "credit" else "−" }} {{ tx.amount_minor|money }}
+              </span>
+            </td>
+            {% if show_balance %}
+              <td class="num col-balance">{{ tx.balance_after_minor|money }}</td>
+            {% endif %}
+            <td class="col-status">
+              <span class="status status--{{ tx.status }}">
+                <span class="status__dot" aria-hidden="true"></span>
+                {{ tx.status|capitalize }}
+              </span>
+            </td>
+            <td class="col-link">
+              <a class="row-link" href="{{ url_for('transactions.receipt', reference=tx.reference) }}" aria-label="View receipt {{ tx.reference }}">
+                {{ icon("chevron-right") }}
+              </a>
+            </td>
+          </tr>
+        {% else %}
+          <tr>
+            <td colspan="{{ 7 if show_balance else 6 }}">
+              <div class="table-empty">
+                <span class="table-empty__icon">{{ icon("receipt") }}</span>
+                <strong>No transactions here yet</strong>
+                <p>Deposits, withdrawals and transfers will show up in this list.</p>
+              </div>
+            </td>
+          </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+{% endmacro %}

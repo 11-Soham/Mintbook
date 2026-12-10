@@ -1,0 +1,55 @@
+{% extends "base.html" %}
+{% from "partials/icons.html" import icon %}
+{% block title %}Notifications{% endblock %}
+
+{% block content %}
+<section class="page-head">
+  <div>
+    <p class="eyebrow">In-app updates</p>
+    <h1>Notifications</h1>
+    <p class="page-head__sub">Money received, security changes and account news.</p>
+  </div>
+  {% if unread_count %}
+    <form method="post" action="{{ url_for('transactions.mark_notifications_read') }}">
+      <input type="hidden" name="_csrf_token" value="{{ csrf_token() }}">
+      <button class="btn btn--outline" type="submit">{{ icon("check") }} Mark all as read</button>
+    </form>
+  {% endif %}
+</section>
+
+{% if notifications %}
+  <section class="card card--flush notifications-card">
+    <div class="notifications-head">
+      <span>{{ unread_count }} unread &middot; {{ notifications|length }} total</span>
+      <span class="notifications-head__live"><i></i> Live updates</span>
+    </div>
+    <div class="notification-list">
+      {% for note in notifications %}
+        <article class="notification {{ 'is-unread' if not note.is_read }}">
+          <span class="notification__icon notification__icon--{{ note.kind }}">
+            {% if note.kind == "money_received" %}{{ icon("arrow-down-left") }}
+            {% elif note.kind == "security" %}{{ icon("shield") }}
+            {% elif note.kind == "welcome" %}{{ icon("wallet") }}
+            {% else %}{{ icon("bell") }}{% endif %}
+          </span>
+          <div class="notification__body">
+            <div class="notification__title">
+              <h2>{{ note.title }}</h2>
+              {% if not note.is_read %}<span class="notification__dot" aria-label="Unread"></span>{% endif %}
+            </div>
+            <p>{{ note.body }}</p>
+            <time datetime="{{ note.created_at }}">{{ note.created_at|dt }}</time>
+          </div>
+        </article>
+      {% endfor %}
+    </div>
+  </section>
+{% else %}
+  <section class="card empty-card">
+    <span class="empty-card__icon">{{ icon("bell") }}</span>
+    <h2>Nothing to report yet</h2>
+    <p>When money arrives or your security details change, we'll drop a note here.</p>
+    <a class="btn btn--outline" href="{{ url_for('dashboard.index') }}">Back to dashboard</a>
+  </section>
+{% endif %}
+{% endblock %}

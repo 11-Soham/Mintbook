@@ -1,0 +1,192 @@
+{% extends "base.html" %}
+{% from "partials/icons.html" import icon %}
+{% block title %}Virtual banking, made simple{% endblock %}
+
+{% block public_content %}
+<section class="hero">
+  <div class="container hero__grid">
+    <div class="hero__copy">
+      <p class="eyebrow"><span class="eyebrow__dot"></span> Virtual banking, zero risk</p>
+      <h1>Everyday money,<br><span>beautifully simple.</span></h1>
+      <p class="hero__lead">
+        A calm, modern banking experience for deposits, transfers, statements
+        and spending insights. All the useful parts of a banking app, with none
+        of the real money.
+      </p>
+      <div class="hero__actions">
+        <a class="btn btn--primary btn--lg" href="{{ url_for('auth.signup') }}">
+          Open your account {{ icon("arrow-right") }}
+        </a>
+        <a class="btn btn--outline btn--lg" href="{{ url_for('auth.login') }}">Log in</a>
+      </div>
+      <ul class="hero__trust">
+        <li>{{ icon("check") }} Free to use</li>
+        <li>{{ icon("check") }} Instant setup</li>
+        <li>{{ icon("check") }} No real money</li>
+      </ul>
+    </div>
+
+    <div class="hero__visual" aria-label="Preview of the Mintbook app">
+      <div class="hero-shape" aria-hidden="true"></div>
+      <article class="hero-bank-card">
+        <div class="hero-bank-card__top">
+          <span class="hero-bank-card__brand">
+            <img src="{{ url_for('static', filename='img/logo.svg') }}" alt="" width="30" height="30">
+            mintbook
+          </span>
+          <span class="hero-bank-card__tag">Savings</span>
+        </div>
+        <div class="hero-bank-card__balance">
+          <span>Available balance</span>
+          <strong>&#8377;84,250<span>.00</span></strong>
+        </div>
+        <div class="hero-bank-card__number">
+          <span>&bull;&bull;&bull;&bull; &bull;&bull;&bull;&bull; &bull;&bull;&bull;&bull; 4821</span>
+          <span class="card-chip" aria-hidden="true"></span>
+        </div>
+        <div class="hero-bank-card__foot">
+          <div><span>Account holder</span><strong>Aarav Mehta</strong></div>
+          <div><span>Account</span><strong>Virtual</strong></div>
+        </div>
+      </article>
+
+      <div class="float-card float-card--received">
+        <span class="float-card__icon float-card__icon--mint">{{ icon("arrow-down-left") }}</span>
+        <div>
+          <span class="float-card__label">Money received</span>
+          <strong class="float-card__amount float-card__amount--credit">+ &#8377;12,500.00</strong>
+          <span class="float-card__meta">From Priya Sharma</span>
+        </div>
+        <span class="float-card__time">Just now</span>
+      </div>
+
+      <div class="float-card float-card--insight">
+        <div class="float-card__insight-head">
+          <span>{{ icon("pie") }} This month</span>
+          <strong>68%</strong>
+        </div>
+        <div class="mini-bar"><span style="width: 68%"></span></div>
+        <span class="float-card__meta">Food &amp; bills are trending down</span>
+      </div>
+    </div>
+  </div>
+
+  <div class="container hero__stats">
+    <div><strong>1,000</strong><span>virtual welcome bonus</span></div>
+    <div><strong>2 sec</strong><span>to send money</span></div>
+    <div><strong>100%</strong><span>offline friendly</span></div>
+    <div><strong>0</strong><span>real rupees at stake</span></div>
+  </div>
+</section>
+
+<section class="section" id="features">
+  <div class="container">
+    <div class="section-head">
+      <p class="eyebrow">Everything you need</p>
+      <h2>A full banking loop, thoughtfully built</h2>
+      <p>Not a single screen demo. Mintbook keeps a real ledger, enforces limits, and gives you receipts for every movement.</p>
+    </div>
+
+    <div class="feature-grid">
+      <article class="feature-card">
+        <span class="feature-card__icon">{{ icon("wallet") }}</span>
+        <h3>Deposits &amp; withdrawals</h3>
+        <p>Top up virtual money, withdraw with a category, and watch your running balance update instantly.</p>
+      </article>
+      <article class="feature-card">
+        <span class="feature-card__icon">{{ icon("send") }}</span>
+        <h3>People-to-people transfers</h3>
+        <p>Send money to another Mintbook account, verify the recipient's name first, and keep every confirmation.</p>
+      </article>
+      <article class="feature-card">
+        <span class="feature-card__icon">{{ icon("receipt") }}</span>
+        <h3>Receipts that feel real</h3>
+        <p>Each transaction gets a unique reference and a printable receipt you can save or share.</p>
+      </article>
+      <article class="feature-card">
+        <span class="feature-card__icon">{{ icon("pie") }}</span>
+        <h3>Spending insights</h3>
+        <p>See where your money went across food, bills, shopping, travel and rent, with simple visual bars.</p>
+      </article>
+      <article class="feature-card">
+        <span class="feature-card__icon">{{ icon("users") }}</span>
+        <h3>Saved beneficiaries</h3>
+        <p>Save the people you pay often, give them a nickname, and send money in a single click.</p>
+      </article>
+      <article class="feature-card">
+        <span class="feature-card__icon">{{ icon("shield") }}</span>
+        <h3>Security by default</h3>
+        <p>Hashed passwords, CSRF protection, atomic transfers and thoughtful login lockouts come standard.</p>
+      </article>
+    </div>
+  </div>
+</section>
+
+<section class="section section--split" id="how-it-works">
+  <div class="container">
+    <div class="section-head section-head--left">
+      <p class="eyebrow">Up and running</p>
+      <h2>Start banking in three small steps</h2>
+    </div>
+    <div class="step-grid">
+      <article class="step-card">
+        <span class="step-card__number">01</span>
+        <h3>Create your account</h3>
+        <p>Your name, email and a password. That's it. We open a savings account and add a virtual welcome bonus.</p>
+      </article>
+      <article class="step-card">
+        <span class="step-card__number">02</span>
+        <h3>Move some money</h3>
+        <p>Deposit to top up, withdraw to practice budgeting, or send money to the second demo account.</p>
+      </article>
+      <article class="step-card">
+        <span class="step-card__number">03</span>
+        <h3>Learn from the details</h3>
+        <p>Review your statement, print a receipt and see which categories are taking the biggest bite.</p>
+      </article>
+    </div>
+  </div>
+</section>
+
+<section class="section security-section" id="security">
+  <div class="container security-panel">
+    <div class="security-panel__copy">
+      <span class="security-panel__icon">{{ icon("shield") }}</span>
+      <p class="eyebrow eyebrow--mint">Built with care</p>
+      <h2>Your data is treated like it matters</h2>
+      <p>
+        Even in a virtual bank, the basics should be done properly. Every form
+        is validated on the server, every transfer is a single database
+        transaction, and every password is stored as a one-way hash.
+      </p>
+      <ul class="security-list">
+        <li>{{ icon("lock") }} Passwords hashed, never stored in plain text</li>
+        <li>{{ icon("shield") }} CSRF tokens on every form that changes money</li>
+        <li>{{ icon("refresh") }} Rollback means a failed transfer moves nothing</li>
+        <li>{{ icon("clock") }} Login locks for 15 minutes after five misses</li>
+      </ul>
+    </div>
+    <div class="security-panel__visual" aria-hidden="true">
+      <div class="security-orbit security-orbit--one"></div>
+      <div class="security-orbit security-orbit--two"></div>
+      <div class="security-shield">{{ icon("shield") }}</div>
+      <div class="security-chip security-chip--one">{{ icon("check") }} Session protected</div>
+      <div class="security-chip security-chip--two">{{ icon("check") }} Transfer verified</div>
+    </div>
+  </div>
+</section>
+
+<section class="section">
+  <div class="container cta-panel">
+    <div>
+      <p class="eyebrow">Ready when you are</p>
+      <h2>Give your money habits a practice run.</h2>
+      <p>Open a Mintbook account in under a minute. No card, no fees, no real money involved.</p>
+    </div>
+    <div class="cta-panel__actions">
+      <a class="btn btn--accent btn--lg" href="{{ url_for('auth.signup') }}">Create an account {{ icon("arrow-right") }}</a>
+      <a class="btn btn--ghost-light btn--lg" href="{{ url_for('auth.login') }}">Log in</a>
+    </div>
+  </div>
+</section>
+{% endblock %}

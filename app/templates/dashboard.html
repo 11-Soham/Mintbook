@@ -1,0 +1,216 @@
+{% extends "base.html" %}
+{% from "partials/icons.html" import icon %}
+{% from "partials/transaction_table.html" import transaction_table %}
+{% block title %}Dashboard{% endblock %}
+
+{% block content %}
+<section class="page-head">
+  <div>
+    <p class="eyebrow">Personal banking</p>
+    <h1>{{ greeting }}, {{ current_user.full_name.split()[0] }}</h1>
+    <p class="page-head__sub">Here is how your money is doing today.</p>
+  </div>
+  <div class="page-actions">
+    <a class="btn btn--outline" href="{{ url_for('dashboard.deposit') }}">{{ icon("plus") }} Deposit</a>
+    <a class="btn btn--primary" href="{{ url_for('transfers.form') }}">{{ icon("send") }} Send money</a>
+  </div>
+</section>
+
+<div class="dash-top">
+  <article class="bank-card" aria-label="Savings account">
+    <div class="bank-card__glow" aria-hidden="true"></div>
+    <div class="bank-card__top">
+      <span class="bank-card__brand">
+        <img src="{{ url_for('static', filename='img/logo.svg') }}" alt="" width="28" height="28">
+        mintbook
+      </span>
+      <span class="bank-card__type">Savings</span>
+    </div>
+
+    <div class="bank-card__balance">
+      <span>Available balance</span>
+      <strong class="num">{{ current_account.balance_minor|money }}</strong>
+    </div>
+
+    <div class="bank-card__number">
+      <span class="bank-card__digits"
+            data-account-number
+            data-masked="{{ current_account.account_number|mask_account }}"
+            data-revealed="{{ current_account.account_number|spaced_account }}">{{ current_account.account_number|mask_account }}</span>
+      <div class="bank-card__number-actions">
+        <button class="bank-card__mini" type="button" data-reveal-account aria-label="Reveal account number" aria-pressed="false">
+          <span class="reveal-eye">{{ icon("eye") }}</span>
+          <span class="reveal-eye-off">{{ icon("eye-off") }}</span>
+        </button>
+        <button class="bank-card__mini" type="button" data-copy-value="{{ current_account.account_number }}" aria-label="Copy account number">
+          {{ icon("copy") }}
+        </button>
+        <span class="copy-feedback" aria-live="polite"></span>
+      </div>
+    </div>
+
+    <div class="bank-card__foot">
+      <div>
+        <span>Account holder</span>
+        <strong>{{ current_user.full_name }}</strong>
+      </div>
+      <div>
+        <span>Account type</span>
+        <strong>Virtual savings</strong>
+      </div>
+      <span class="card-chip" aria-hidden="true"></span>
+    </div>
+  </article>
+
+  <aside class="card quick-card">
+    <div class="card__head">
+      <div>
+        <p class="card__eyebrow">Quick actions</p>
+        <h2 class="card__title">Move money</h2>
+      </div>
+    </div>
+
+    <div class="quick-links">
+      <a class="quick-link" href="{{ url_for('dashboard.deposit') }}">
+        <span class="quick-link__icon quick-link__icon--mint">{{ icon("plus") }}</span>
+        <span><strong>Add money</strong><small>Virtual top-up</small></span>
+        {{ icon("chevron-right", "icon icon--muted") }}
+      </a>
+      <a class="quick-link" href="{{ url_for('dashboard.withdraw') }}">
+        <span class="quick-link__icon quick-link__icon--sand">{{ icon("minus") }}</span>
+        <span><strong>Withdraw</strong><small>Practice spending</small></span>
+        {{ icon("chevron-right", "icon icon--muted") }}
+      </a>
+      <a class="quick-link" href="{{ url_for('transfers.form') }}">
+        <span class="quick-link__icon quick-link__icon--rose">{{ icon("send") }}</span>
+        <span><strong>Send money</strong><small>To another member</small></span>
+        {{ icon("chevron-right", "icon icon--muted") }}
+      </a>
+    </div>
+
+    <div class="limit-card">
+      <div class="limit-card__head">
+        <span>Daily transfer limit</span>
+        <strong>{{ daily_remaining|money }} left</strong>
+      </div>
+      <div class="progress progress--thin" role="progressbar" aria-label="Daily transfer limit used"
+           aria-valuemin="0" aria-valuemax="100" aria-valuenow="{{ daily_used_percent }}">
+        <span style="width: {{ daily_used_percent }}%"></span>
+      </div>
+      <p>Resets at midnight. Your limit is {{ daily_limit_minor|money }}.</p>
+    </div>
+  </aside>
+</div>
+
+<div class="stat-grid">
+  <article class="stat-card">
+    <span class="stat-card__icon stat-card__icon--credit">{{ icon("arrow-down-left") }}</span>
+    <div>
+      <p>Money in</p>
+      <strong class="num">{{ totals.credits|money }}</strong>
+      <span>This month</span>
+    </div>
+  </article>
+  <article class="stat-card">
+    <span class="stat-card__icon stat-card__icon--debit">{{ icon("arrow-up-right") }}</span>
+    <div>
+      <p>Money out</p>
+      <strong class="num">{{ totals.debits|money }}</strong>
+      <span>This month</span>
+    </div>
+  </article>
+  <article class="stat-card">
+    <span class="stat-card__icon stat-card__icon--neutral">{{ icon("list") }}</span>
+    <div>
+      <p>Transactions</p>
+      <strong class="num">{{ totals.count }}</strong>
+      <span>This month</span>
+    </div>
+  </article>
+</div>
+
+<div class="dash-bottom">
+  <section class="card card--flush">
+    <div class="card__head card__head--padded">
+      <div>
+        <p class="card__eyebrow">Latest</p>
+        <h2 class="card__title">Recent activity</h2>
+      </div>
+      <a class="text-link" href="{{ url_for('transactions.index') }}">View all {{ icon("arrow-right") }}</a>
+    </div>
+    {{ transaction_table(recent) }}
+  </section>
+
+  <div class="dash-side">
+    <section class="card">
+      <div class="card__head">
+        <div>
+          <p class="card__eyebrow">{{ month|month_label }}</p>
+          <h2 class="card__title">Monthly summary</h2>
+        </div>
+        <a class="icon-btn icon-btn--subtle" href="{{ url_for('transactions.insights') }}" aria-label="View spending insights">
+          {{ icon("pie") }}
+        </a>
+      </div>
+
+      <div class="summary-bars">
+        <div class="summary-bar">
+          <div class="summary-bar__row">
+            <span><i class="dot dot--credit"></i> Money in</span>
+            <strong class="num">{{ totals.credits|money }}</strong>
+          </div>
+          <div class="progress"><span class="progress__credit" style="width: {{ bars.credits }}%"></span></div>
+        </div>
+        <div class="summary-bar">
+          <div class="summary-bar__row">
+            <span><i class="dot dot--debit"></i> Money out</span>
+            <strong class="num">{{ totals.debits|money }}</strong>
+          </div>
+          <div class="progress"><span class="progress__debit" style="width: {{ bars.debits }}%"></span></div>
+        </div>
+      </div>
+
+      <div class="net-row">
+        <span>Net this month</span>
+        <strong class="num {{ 'amount--credit' if totals.credits >= totals.debits else 'amount--debit' }}">
+          {{ (totals.credits - totals.debits)|money }}
+        </strong>
+      </div>
+
+      {% if top_category %}
+        <div class="top-category">
+          <span class="top-category__icon">{{ icon("pie") }}</span>
+          <div>
+            <span>Top spend category</span>
+            <strong>{{ top_category.category }} &middot; {{ top_category.total|money }}</strong>
+          </div>
+        </div>
+      {% endif %}
+    </section>
+
+    {% if recent_notifications %}
+      <section class="card updates-card">
+        <div class="card__head">
+          <div>
+            <p class="card__eyebrow">Notifications</p>
+            <h2 class="card__title">Latest updates</h2>
+          </div>
+          <a class="text-link text-link--small" href="{{ url_for('transactions.notifications') }}">See all</a>
+        </div>
+        <div class="mini-updates">
+          {% for note in recent_notifications %}
+            <div class="mini-update {{ 'is-unread' if not note.is_read }}">
+              <span class="mini-update__dot" aria-hidden="true"></span>
+              <div>
+                <strong>{{ note.title }}</strong>
+                <span>{{ note.body|truncate(64) }}</span>
+              </div>
+              <time>{{ note.created_at|date_only }}</time>
+            </div>
+          {% endfor %}
+        </div>
+      </section>
+    {% endif %}
+  </div>
+</div>
+{% endblock %}

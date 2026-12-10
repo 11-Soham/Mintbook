@@ -1,0 +1,102 @@
+{% extends "base.html" %}
+{% from "partials/icons.html" import icon %}
+{% block title %}Close account{% endblock %}
+
+{% block content %}
+<section class="page-head">
+  <div>
+    <p class="eyebrow">Account settings</p>
+    <h1>Close your account</h1>
+    <p class="page-head__sub">This is permanent. Take a moment before you go ahead.</p>
+  </div>
+  <a class="btn btn--ghost" href="{{ url_for('profile.index') }}">{{ icon("arrow-left") }} Back to profile</a>
+</section>
+
+<div class="form-layout">
+  <section class="card danger-panel">
+    <span class="danger-panel__icon">{{ icon("alert") }}</span>
+    <h2>Before you close</h2>
+    <p>Closing your Mintbook account blocks future logins. Your transaction history stays in the local database for the demo, but you won't be able to access it.</p>
+
+    <div class="requirement {{ 'is-met' if balance == 0 else 'is-blocked' }}">
+      <span class="requirement__icon">
+        {{ icon("check-circle") if balance == 0 else icon("wallet") }}
+      </span>
+      <div>
+        <strong>{{ "Your balance is zero" if balance == 0 else "Clear your remaining balance" }}</strong>
+        <p>
+          {% if balance == 0 %}
+            You're ready to close the account.
+          {% else %}
+            You still have {{ balance|money }}. Withdraw or transfer it before closing.
+          {% endif %}
+        </p>
+      </div>
+    </div>
+
+    {% if errors.form %}
+      <div class="form-alert" role="alert">{{ icon("alert") }}<p>{{ errors.form }}</p></div>
+    {% endif %}
+
+    <form class="form" method="post" action="{{ url_for('profile.close_account') }}"
+          data-confirm="Close this Mintbook account permanently? This cannot be undone."
+          novalidate>
+      <input type="hidden" name="_csrf_token" value="{{ csrf_token() }}">
+
+      <div class="field">
+        <label for="password">Confirm with your password</label>
+        <div class="input-group">
+          <span class="input-group__icon">{{ icon("lock") }}</span>
+          <input class="input input--icon input--password" type="password" id="password" name="password"
+                 autocomplete="current-password" placeholder="Enter your password" required
+                 data-password-input
+                 {% if errors.password %}aria-invalid="true" aria-describedby="password-error"{% endif %}>
+          <button class="input-group__button" type="button" data-password-toggle aria-label="Show password" aria-pressed="false">
+            <span class="password-eye">{{ icon("eye") }}</span>
+            <span class="password-eye-off">{{ icon("eye-off") }}</span>
+          </button>
+        </div>
+        {% if errors.password %}<p class="field__error" id="password-error">{{ errors.password }}</p>{% endif %}
+      </div>
+
+      <div class="form-actions">
+        <button class="btn btn--danger" type="submit" {{ "disabled" if balance != 0 }}>
+          {{ icon("alert") }} Permanently close account
+        </button>
+        <a class="btn btn--ghost" href="{{ url_for('profile.index') }}">Keep my account</a>
+      </div>
+      {% if balance != 0 %}
+        <p class="field__hint">The button unlocks once your balance is zero.</p>
+      {% endif %}
+    </form>
+  </section>
+
+  <aside class="form-aside">
+    <section class="card">
+      <h2 class="card__title card__title--sm">You could also</h2>
+      <div class="link-list">
+        <a class="link-list__item" href="{{ url_for('transfers.form') }}">
+          <span class="link-list__icon">{{ icon("send") }}</span>
+          <span><strong>Send the balance</strong><small>Move money to another member</small></span>
+          {{ icon("chevron-right") }}
+        </a>
+        <a class="link-list__item" href="{{ url_for('dashboard.withdraw') }}">
+          <span class="link-list__icon">{{ icon("minus") }}</span>
+          <span><strong>Withdraw it</strong><small>Record it as spending</small></span>
+          {{ icon("chevron-right") }}
+        </a>
+        <a class="link-list__item" href="{{ url_for('transactions.statements') }}">
+          <span class="link-list__icon">{{ icon("file") }}</span>
+          <span><strong>Save a statement</strong><small>Keep a record of your activity</small></span>
+          {{ icon("chevron-right") }}
+        </a>
+      </div>
+    </section>
+
+    <section class="aside-note">
+      {{ icon("info") }}
+      <p>To use Mintbook again later, you can sign up with a new email address.</p>
+    </section>
+  </aside>
+</div>
+{% endblock %}

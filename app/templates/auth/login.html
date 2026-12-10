@@ -1,0 +1,67 @@
+{% extends "auth/layout.html" %}
+{% from "partials/icons.html" import icon %}
+{% block title %}Log in{% endblock %}
+
+{% block auth_content %}
+<div class="auth-head">
+  <span class="auth-head__icon">{{ icon("wallet") }}</span>
+  <h1>Welcome back</h1>
+  <p>Log in to see your balance and keep things moving.</p>
+</div>
+
+{% if errors.form %}
+  <div class="form-alert" role="alert">
+    {{ icon("alert") }}
+    <p>{{ errors.form }}</p>
+  </div>
+{% endif %}
+
+<form class="form" method="post" action="{{ url_for('auth.login') }}" novalidate>
+  <input type="hidden" name="_csrf_token" value="{{ csrf_token() }}">
+
+  <div class="field">
+    <label for="email">Email address</label>
+    <div class="input-group">
+      <span class="input-group__icon">{{ icon("mail") }}</span>
+      <input class="input input--icon" type="email" id="email" name="email"
+             value="{{ form.email }}" autocomplete="email" inputmode="email"
+             placeholder="you@example.com" required
+             {% if errors.email %}aria-invalid="true" aria-describedby="email-error"{% endif %}>
+    </div>
+    {% if errors.email %}<p class="field__error" id="email-error">{{ errors.email }}</p>{% endif %}
+  </div>
+
+  <div class="field">
+    <div class="field__label-row">
+      <label for="password">Password</label>
+    </div>
+    <div class="input-group">
+      <span class="input-group__icon">{{ icon("lock") }}</span>
+      <input class="input input--icon input--password" type="password" id="password" name="password"
+             autocomplete="current-password" placeholder="Enter your password" required
+             data-password-input
+             {% if errors.password %}aria-invalid="true" aria-describedby="password-error"{% endif %}>
+      <button class="input-group__button" type="button" data-password-toggle aria-label="Show password" aria-pressed="false">
+        <span class="password-eye">{{ icon("eye") }}</span>
+        <span class="password-eye-off">{{ icon("eye-off") }}</span>
+      </button>
+    </div>
+    {% if errors.password %}<p class="field__error" id="password-error">{{ errors.password }}</p>{% endif %}
+  </div>
+
+  <button class="btn btn--primary btn--full" type="submit">Log in {{ icon("arrow-right") }}</button>
+</form>
+
+<div class="auth-divider"><span>New to Mintbook?</span></div>
+<p class="auth-switch">
+  <a href="{{ url_for('auth.signup') }}">Create a free account</a>
+</p>
+
+<div class="demo-hint">
+  <div>
+    <strong>Demo access</strong>
+    <p>demo@mintbook.app &middot; Mintbook@123</p>
+  </div>
+  <button class="btn btn--outline btn--sm" type="button" data-demo-fill>Fill details</button>
+</div>
+{% endblock %}

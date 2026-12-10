@@ -1,0 +1,37 @@
+{% from "partials/icons.html" import icon %}
+<header class="topbar">
+  <div class="topbar__left">
+    <button class="icon-btn topbar__menu" type="button" data-sidebar-open aria-label="Open navigation" aria-controls="sidebar">
+      {{ icon("menu") }}
+    </button>
+    <a class="topbar__brand" href="{{ url_for('dashboard.index') }}" aria-label="Mintbook home">
+      <img src="{{ url_for('static', filename='img/logo.svg') }}" alt="" width="30" height="30">
+      <span>mintbook</span>
+    </a>
+    <p class="topbar__date">
+      {{ icon("calendar") }}
+      <span>{{ today_label }}</span>
+    </p>
+  </div>
+
+  <div class="topbar__actions">
+    <button class="icon-btn theme-toggle" type="button" data-theme-toggle aria-label="Switch to dark theme">
+      <span class="theme-toggle__for-light">{{ icon("moon") }}</span>
+      <span class="theme-toggle__for-dark">{{ icon("sun") }}</span>
+    </button>
+
+    <a class="icon-btn bell-button" href="{{ url_for('transactions.notifications') }}" aria-label="Notifications{% if unread_count %}, {{ unread_count }} unread{% endif %}">
+      {{ icon("bell") }}
+      {% if unread_count %}
+        <span class="bell-button__badge">{{ unread_count if unread_count < 10 else "9+" }}</span>
+      {% endif %}
+    </a>
+
+    <span class="topbar__divider" aria-hidden="true"></span>
+
+    <a class="topbar-profile" href="{{ url_for('profile.index') }}">
+      <span class="avatar avatar--sm">{{ current_user.full_name|initials }}</span>
+      <span class="topbar-profile__name">{{ current_user.full_name.split()[0] }}</span>
+    </a>
+  </div>
+</header>

@@ -1,0 +1,84 @@
+{% extends "base.html" %}
+{% from "partials/icons.html" import icon %}
+{% block title %}Deposit money{% endblock %}
+
+{% block content %}
+<section class="page-head">
+  <div>
+    <p class="eyebrow">Money in</p>
+    <h1>Add money</h1>
+    <p class="page-head__sub">Top up your virtual balance. It lands instantly.</p>
+  </div>
+  <a class="btn btn--ghost" href="{{ url_for('dashboard.index') }}">{{ icon("arrow-left") }} Back to dashboard</a>
+</section>
+
+<div class="form-layout">
+  <section class="card">
+    <div class="card__head">
+      <div>
+        <p class="card__eyebrow">Virtual top-up</p>
+        <h2 class="card__title">How much would you like to add?</h2>
+      </div>
+    </div>
+
+    <form class="form" method="post" action="{{ url_for('dashboard.deposit') }}" novalidate>
+      <input type="hidden" name="_csrf_token" value="{{ csrf_token() }}">
+
+      <div class="field">
+        <label for="amount">Amount</label>
+        <div class="money-input {{ 'has-error' if errors.amount }}">
+          <span class="money-input__symbol">{{ currency_symbol }}</span>
+          <input class="input input--amount" type="text" id="amount" name="amount"
+                 value="{{ form.amount }}" inputmode="decimal" placeholder="0.00" required
+                 data-money-input
+                 {% if errors.amount %}aria-invalid="true" aria-describedby="amount-error"{% endif %}>
+        </div>
+        {% if errors.amount %}
+          <p class="field__error" id="amount-error">{{ errors.amount }}</p>
+        {% else %}
+          <p class="field__hint">Up to {{ 1000000|money }} per deposit. Amounts can have two decimal places.</p>
+        {% endif %}
+        <div class="quick-amounts" aria-label="Quick amounts">
+          <button type="button" data-quick-amount="500">+ {{ 50000|money }}</button>
+          <button type="button" data-quick-amount="1000">+ {{ 100000|money }}</button>
+          <button type="button" data-quick-amount="2500">+ {{ 250000|money }}</button>
+          <button type="button" data-quick-amount="5000">+ {{ 500000|money }}</button>
+        </div>
+      </div>
+
+      <div class="field">
+        <label for="note">Note <span class="field__optional">optional</span></label>
+        <textarea class="input input--textarea" id="note" name="note" rows="3"
+                  maxlength="140" placeholder="What is this top-up for?">{{ form.note }}</textarea>
+        <p class="field__hint">Only visible to you. Keep it under 140 characters.</p>
+      </div>
+
+      <div class="form-actions">
+        <button class="btn btn--primary" type="submit">{{ icon("plus") }} Deposit funds</button>
+        <a class="btn btn--ghost" href="{{ url_for('dashboard.index') }}">Cancel</a>
+      </div>
+    </form>
+  </section>
+
+  <aside class="form-aside">
+    <section class="card balance-mini">
+      <span class="balance-mini__label">Current balance</span>
+      <strong class="num">{{ current_account.balance_minor|money }}</strong>
+      <span class="balance-mini__account">{{ current_account.account_number|mask_account }}</span>
+    </section>
+
+    <section class="card">
+      <h2 class="card__title card__title--sm">What happens next</h2>
+      <ol class="step-list">
+        <li><span>1</span><p>Enter an amount and confirm.</p></li>
+        <li><span>2</span><p>The ledger records a credit with a unique reference.</p></li>
+        <li><span>3</span><p>Your receipt is ready to print or save.</p></li>
+      </ol>
+      <div class="aside-note">
+        {{ icon("info") }}
+        <p>Deposits are virtual. No card, bank transfer or payment gateway is involved.</p>
+      </div>
+    </section>
+  </aside>
+</div>
+{% endblock %}

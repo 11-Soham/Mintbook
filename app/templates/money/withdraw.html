@@ -1,0 +1,95 @@
+{% extends "base.html" %}
+{% from "partials/icons.html" import icon %}
+{% block title %}Withdraw money{% endblock %}
+
+{% block content %}
+<section class="page-head">
+  <div>
+    <p class="eyebrow">Money out</p>
+    <h1>Withdraw money</h1>
+    <p class="page-head__sub">Take virtual money out and track what it was for.</p>
+  </div>
+  <a class="btn btn--ghost" href="{{ url_for('dashboard.index') }}">{{ icon("arrow-left") }} Back to dashboard</a>
+</section>
+
+<div class="form-layout">
+  <section class="card">
+    <div class="card__head">
+      <div>
+        <p class="card__eyebrow">Virtual withdrawal</p>
+        <h2 class="card__title">How much do you need?</h2>
+      </div>
+    </div>
+
+    <form class="form" method="post" action="{{ url_for('dashboard.withdraw') }}" novalidate>
+      <input type="hidden" name="_csrf_token" value="{{ csrf_token() }}">
+
+      <div class="field">
+        <label for="amount">Amount</label>
+        <div class="money-input {{ 'has-error' if errors.amount }}">
+          <span class="money-input__symbol">{{ currency_symbol }}</span>
+          <input class="input input--amount" type="text" id="amount" name="amount"
+                 value="{{ form.amount }}" inputmode="decimal" placeholder="0.00" required
+                 data-money-input
+                 {% if errors.amount %}aria-invalid="true" aria-describedby="amount-error"{% endif %}>
+        </div>
+        {% if errors.amount %}
+          <p class="field__error" id="amount-error">{{ errors.amount }}</p>
+        {% else %}
+          <p class="field__hint">Available to withdraw: {{ current_account.balance_minor|money }}</p>
+        {% endif %}
+        <div class="quick-amounts" aria-label="Quick amounts">
+          <button type="button" data-quick-amount="500">+ {{ 50000|money }}</button>
+          <button type="button" data-quick-amount="1000">+ {{ 100000|money }}</button>
+          <button type="button" data-quick-amount="2500">+ {{ 250000|money }}</button>
+          <button type="button" data-quick-amount="5000">+ {{ 500000|money }}</button>
+        </div>
+      </div>
+
+      <div class="field">
+        <label for="category">Category</label>
+        <select class="input input--select" id="category" name="category"
+                {% if errors.category %}aria-invalid="true" aria-describedby="category-error"{% endif %}>
+          {% for category in categories %}
+            <option value="{{ category }}" {{ "selected" if form.category == category }}>{{ category }}</option>
+          {% endfor %}
+        </select>
+        {% if errors.category %}<p class="field__error" id="category-error">{{ errors.category }}</p>{% endif %}
+        <p class="field__hint">This feeds your monthly spending insights.</p>
+      </div>
+
+      <div class="field">
+        <label for="note">Note <span class="field__optional">optional</span></label>
+        <textarea class="input input--textarea" id="note" name="note" rows="3"
+                  maxlength="140" placeholder="A short reminder, if you like">{{ form.note }}</textarea>
+      </div>
+
+      <div class="form-actions">
+        <button class="btn btn--primary" type="submit">{{ icon("minus") }} Withdraw funds</button>
+        <a class="btn btn--ghost" href="{{ url_for('dashboard.index') }}">Cancel</a>
+      </div>
+    </form>
+  </section>
+
+  <aside class="form-aside">
+    <section class="card balance-mini">
+      <span class="balance-mini__label">Available balance</span>
+      <strong class="num">{{ current_account.balance_minor|money }}</strong>
+      <span class="balance-mini__account">{{ current_account.account_number|mask_account }}</span>
+    </section>
+
+    <section class="card">
+      <h2 class="card__title card__title--sm">A small heads-up</h2>
+      <ul class="check-list">
+        <li>{{ icon("check-circle") }} You can never withdraw more than your balance.</li>
+        <li>{{ icon("check-circle") }} Every withdrawal appears in statements and insights.</li>
+        <li>{{ icon("check-circle") }} Category totals help you spot patterns.</li>
+      </ul>
+      <div class="aside-note aside-note--warning">
+        {{ icon("alert") }}
+        <p>Withdrawals are recorded as debits immediately and show a new running balance.</p>
+      </div>
+    </section>
+  </aside>
+</div>
+{% endblock %}

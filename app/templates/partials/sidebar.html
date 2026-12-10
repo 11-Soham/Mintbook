@@ -1,0 +1,71 @@
+{% from "partials/icons.html" import icon %}
+{% set ep = request.endpoint or "" %}
+<aside class="sidebar" id="sidebar" aria-label="Main navigation">
+  <div class="sidebar__top">
+    <a class="brand brand--sidebar" href="{{ url_for('dashboard.index') }}" aria-label="Mintbook dashboard">
+      <img src="{{ url_for('static', filename='img/logo.svg') }}" alt="" width="38" height="38">
+      <span class="brand__word">mintbook</span>
+    </a>
+    <button class="icon-btn sidebar__close" type="button" data-sidebar-close aria-label="Close navigation">
+      {{ icon("x") }}
+    </button>
+  </div>
+
+  <nav class="nav">
+    <p class="nav__label">Banking</p>
+    <a class="nav__link {{ 'is-active' if ep == 'dashboard.index' }}" href="{{ url_for('dashboard.index') }}">
+      {{ icon("home") }}<span>Dashboard</span>
+    </a>
+    <a class="nav__link {{ 'is-active' if ep.startswith('transfers.') }}" href="{{ url_for('transfers.form') }}">
+      {{ icon("send") }}<span>Send money</span>
+    </a>
+    <a class="nav__link {{ 'is-active' if ep in ['transactions.index', 'transactions.receipt', 'transactions.export_csv'] }}" href="{{ url_for('transactions.index') }}">
+      {{ icon("list") }}<span>Transactions</span>
+    </a>
+    <a class="nav__link {{ 'is-active' if ep.startswith('beneficiaries.') }}" href="{{ url_for('beneficiaries.index') }}">
+      {{ icon("users") }}<span>Beneficiaries</span>
+    </a>
+
+    <p class="nav__label">Money tools</p>
+    <a class="nav__link {{ 'is-active' if ep == 'transactions.statements' }}" href="{{ url_for('transactions.statements') }}">
+      {{ icon("file") }}<span>Statements</span>
+    </a>
+    <a class="nav__link {{ 'is-active' if ep == 'transactions.insights' }}" href="{{ url_for('transactions.insights') }}">
+      {{ icon("pie") }}<span>Insights</span>
+    </a>
+
+    <p class="nav__label">Account</p>
+    <a class="nav__link {{ 'is-active' if ep == 'transactions.notifications' }}" href="{{ url_for('transactions.notifications') }}">
+      {{ icon("bell") }}<span>Notifications</span>
+      {% if unread_count %}<span class="nav__count" aria-label="{{ unread_count }} unread">{{ unread_count }}</span>{% endif %}
+    </a>
+    <a class="nav__link {{ 'is-active' if ep.startswith('profile.') }}" href="{{ url_for('profile.index') }}">
+      {{ icon("user") }}<span>Profile</span>
+    </a>
+  </nav>
+
+  <div class="sidebar__foot">
+    <div class="sidebar-note">
+      {{ icon("shield") }}
+      <div>
+        <strong>100% virtual</strong>
+        <span>Practice smart money habits with zero risk.</span>
+      </div>
+    </div>
+    <div class="sidebar-user">
+      <a class="sidebar-user__profile" href="{{ url_for('profile.index') }}">
+        <span class="avatar avatar--sm">{{ current_user.full_name|initials }}</span>
+        <span class="sidebar-user__meta">
+          <strong>{{ current_user.full_name }}</strong>
+          <span>{{ current_account.account_number|mask_account }}</span>
+        </span>
+      </a>
+      <form action="{{ url_for('auth.logout') }}" method="post">
+        <input type="hidden" name="_csrf_token" value="{{ csrf_token() }}">
+        <button class="icon-btn icon-btn--dark" type="submit" aria-label="Log out" title="Log out">
+          {{ icon("log-out") }}
+        </button>
+      </form>
+    </div>
+  </div>
+</aside>

@@ -1,0 +1,87 @@
+{% extends "auth/layout.html" %}
+{% from "partials/icons.html" import icon %}
+{% block title %}Create your account{% endblock %}
+
+{% block auth_content %}
+<div class="auth-head">
+  <span class="auth-head__icon">{{ icon("plus") }}</span>
+  <h1>Create your account</h1>
+  <p>It takes less than a minute. Your virtual account opens instantly.</p>
+</div>
+
+<form class="form" method="post" action="{{ url_for('auth.signup') }}" novalidate>
+  <input type="hidden" name="_csrf_token" value="{{ csrf_token() }}">
+
+  <div class="field">
+    <label for="full_name">Full name</label>
+    <input class="input" type="text" id="full_name" name="full_name" value="{{ form.full_name }}"
+           autocomplete="name" placeholder="Aarav Mehta" required
+           {% if errors.full_name %}aria-invalid="true" aria-describedby="full-name-error"{% endif %}>
+    {% if errors.full_name %}<p class="field__error" id="full-name-error">{{ errors.full_name }}</p>{% endif %}
+  </div>
+
+  <div class="form-row">
+    <div class="field">
+      <label for="email">Email address</label>
+      <input class="input" type="email" id="email" name="email" value="{{ form.email }}"
+             autocomplete="email" inputmode="email" placeholder="you@example.com" required
+             {% if errors.email %}aria-invalid="true" aria-describedby="email-error"{% endif %}>
+      {% if errors.email %}<p class="field__error" id="email-error">{{ errors.email }}</p>{% endif %}
+    </div>
+    <div class="field">
+      <label for="phone">Phone <span class="field__optional">optional</span></label>
+      <input class="input" type="tel" id="phone" name="phone" value="{{ form.phone }}"
+             autocomplete="tel" inputmode="tel" placeholder="+91 98765 43210"
+             {% if errors.phone %}aria-invalid="true" aria-describedby="phone-error"{% endif %}>
+      {% if errors.phone %}<p class="field__error" id="phone-error">{{ errors.phone }}</p>{% endif %}
+    </div>
+  </div>
+
+  <div class="field">
+    <label for="password">Password</label>
+    <div class="input-group">
+      <span class="input-group__icon">{{ icon("lock") }}</span>
+      <input class="input input--icon input--password" type="password" id="password" name="password"
+             autocomplete="new-password" placeholder="At least 8 characters" required
+             minlength="8" data-password-input
+             {% if errors.password %}aria-invalid="true" aria-describedby="password-error"{% endif %}>
+      <button class="input-group__button" type="button" data-password-toggle aria-label="Show password" aria-pressed="false">
+        <span class="password-eye">{{ icon("eye") }}</span>
+        <span class="password-eye-off">{{ icon("eye-off") }}</span>
+      </button>
+    </div>
+    {% if errors.password %}
+      <p class="field__error" id="password-error">{{ errors.password }}</p>
+    {% else %}
+      <p class="field__hint" id="password-hint">Use 8+ characters with at least one letter and one number.</p>
+    {% endif %}
+  </div>
+
+  <div class="field">
+    <label for="confirm_password">Confirm password</label>
+    <div class="input-group">
+      <span class="input-group__icon">{{ icon("lock") }}</span>
+      <input class="input input--icon input--password" type="password" id="confirm_password"
+             name="confirm_password" autocomplete="new-password" placeholder="Type it once more" required
+             data-password-input
+             {% if errors.confirm_password %}aria-invalid="true" aria-describedby="confirm-error"{% endif %}>
+      <button class="input-group__button" type="button" data-password-toggle aria-label="Show password" aria-pressed="false">
+        <span class="password-eye">{{ icon("eye") }}</span>
+        <span class="password-eye-off">{{ icon("eye-off") }}</span>
+      </button>
+    </div>
+    {% if errors.confirm_password %}<p class="field__error" id="confirm-error">{{ errors.confirm_password }}</p>{% endif %}
+  </div>
+
+  <p class="form-note">
+    By creating an account you agree that Mintbook is an educational demo.
+    All balances and transactions are virtual.
+  </p>
+
+  <button class="btn btn--primary btn--full" type="submit">Open my account {{ icon("arrow-right") }}</button>
+</form>
+
+<p class="auth-switch">
+  Already have an account? <a href="{{ url_for('auth.login') }}">Log in</a>
+</p>
+{% endblock %}

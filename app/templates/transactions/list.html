@@ -1,0 +1,94 @@
+{% extends "base.html" %}
+{% from "partials/icons.html" import icon %}
+{% from "partials/transaction_table.html" import transaction_table %}
+{% block title %}Transactions{% endblock %}
+
+{% block content %}
+<section class="page-head">
+  <div>
+    <p class="eyebrow">Your ledger</p>
+    <h1>Transactions</h1>
+    <p class="page-head__sub">Every credit and debit, with a reference and a running balance.</p>
+  </div>
+  <div class="page-actions">
+    <a class="btn btn--outline" href="{{ url_for('transactions.statements') }}">{{ icon("file") }} Statements</a>
+    <a class="btn btn--primary" href="{{ url_for('transactions.export_csv', **export_args) }}">{{ icon("download") }} Export CSV</a>
+  </div>
+</section>
+
+<section class="card filter-card">
+  <form class="filters" method="get" action="{{ url_for('transactions.index') }}">
+    <div class="filters__search">
+      <label class="sr-only" for="q">Search transactions</label>
+      <div class="input-group">
+        <span class="input-group__icon">{{ icon("search") }}</span>
+        <input class="input input--icon" type="search" id="q" name="q" value="{{ filters.q }}"
+               placeholder="Search notes, descriptions or references">
+      </div>
+    </div>
+
+    <div class="filters__grid">
+      <div class="field field--compact">
+        <label for="type">Type</label>
+        <select class="input input--select" id="type" name="type">
+          <option value="">All types</option>
+          <option value="credit" {{ "selected" if filters.type == "credit" }}>Credits</option>
+          <option value="debit" {{ "selected" if filters.type == "debit" }}>Debits</option>
+        </select>
+      </div>
+      <div class="field field--compact">
+        <label for="date_from">From</label>
+        <input class="input" type="date" id="date_from" name="date_from" value="{{ filters.date_from }}"
+               {% if filter_errors.date_from %}aria-invalid="true" aria-describedby="from-error"{% endif %}>
+        {% if filter_errors.date_from %}<p class="field__error" id="from-error">{{ filter_errors.date_from }}</p>{% endif %}
+      </div>
+      <div class="field field--compact">
+        <label for="date_to">To</label>
+        <input class="input" type="date" id="date_to" name="date_to" value="{{ filters.date_to }}"
+               {% if filter_errors.date_to %}aria-invalid="true" aria-describedby="to-error"{% endif %}>
+        {% if filter_errors.date_to %}<p class="field__error" id="to-error">{{ filter_errors.date_to }}</p>{% endif %}
+      </div>
+      <div class="field field--compact">
+        <label for="min">Min amount</label>
+        <div class="money-input money-input--sm">
+          <span class="money-input__symbol">{{ currency_symbol }}</span>
+          <input class="input input--amount" type="text" id="min" name="min" value="{{ filters.min_raw }}" inputmode="decimal" placeholder="0">
+        </div>
+        {% if filter_errors.min %}<p class="field__error">{{ filter_errors.min }}</p>{% endif %}
+      </div>
+      <div class="field field--compact">
+        <label for="max">Max amount</label>
+        <div class="money-input money-input--sm">
+          <span class="money-input__symbol">{{ currency_symbol }}</span>
+          <input class="input input--amount" type="text" id="max" name="max" value="{{ filters.max_raw }}" inputmode="decimal" placeholder="Any">
+        </div>
+        {% if filter_errors.max %}<p class="field__error">{{ filter_errors.max }}</p>{% endif %}
+      </div>
+      <div class="filters__actions">
+        <button class="btn btn--primary" type="submit">{{ icon("filter") }} Apply filters</button>
+        <a class="btn btn--ghost" href="{{ url_for('transactions.index') }}">Reset</a>
+      </div>
+    </div>
+  </form>
+</section>
+
+<section class="card card--flush">
+  <div class="card__head card__head--padded">
+    <div>
+      <p class="card__eyebrow">{{ total }} result{{ "" if total == 1 else "s" }}</p>
+      <h2 class="card__title">
+        {% if filters.q or filters.type or filters.date_from or filters.date_to or filters.min_raw or filters.max_raw %}
+          Filtered activity
+        {% else %}
+          All activity
+        {% endif %}
+      </h2>
+    </div>
+    <span class="card__meta">10 per page</span>
+  </div>
+
+  {{ transaction_table(transactions) }}
+</section>
+
+{% include "partials/pagination.html" %}
+{% endblock %}

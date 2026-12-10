@@ -1,0 +1,140 @@
+{% extends "base.html" %}
+{% from "partials/icons.html" import icon %}
+{% block title %}Send money{% endblock %}
+
+{% block content %}
+<section class="page-head">
+  <div>
+    <p class="eyebrow">Transfer</p>
+    <h1>Send money</h1>
+    <p class="page-head__sub">Move virtual money to another Mintbook member in seconds.</p>
+  </div>
+  <a class="btn btn--ghost" href="{{ url_for('dashboard.index') }}">{{ icon("arrow-left") }} Back to dashboard</a>
+</section>
+
+<div class="form-layout form-layout--transfer">
+  <section class="card">
+    <div class="card__head">
+      <div>
+        <p class="card__eyebrow">New transfer</p>
+        <h2 class="card__title">Who are you sending to?</h2>
+      </div>
+    </div>
+
+    <form class="form" method="post" action="{{ url_for('transfers.form') }}" novalidate>
+      <input type="hidden" name="_csrf_token" value="{{ csrf_token() }}">
+
+      <div class="field">
+        <label for="account_number">Recipient account number</label>
+        <div class="input-group">
+          <span class="input-group__icon">{{ icon("bank") }}</span>
+          <input class="input input--icon" type="text" id="account_number" name="account_number"
+                 value="{{ form.account_number }}" inputmode="numeric" autocomplete="off"
+                 placeholder="12-digit account number" required
+                 {% if errors.account_number %}aria-invalid="true" aria-describedby="account-error"{% endif %}>
+        </div>
+        {% if errors.account_number %}
+          <p class="field__error" id="account-error">{{ errors.account_number }}</p>
+        {% elif prefilled_name %}
+          <p class="verified-chip">{{ icon("check-circle") }} {{ prefilled_name }}</p>
+        {% else %}
+          <p class="field__hint">We will show the recipient's name before you confirm.</p>
+        {% endif %}
+      </div>
+
+      <div class="field">
+        <label for="amount">Amount</label>
+        <div class="money-input {{ 'has-error' if errors.amount }}">
+          <span class="money-input__symbol">{{ currency_symbol }}</span>
+          <input class="input input--amount" type="text" id="amount" name="amount"
+                 value="{{ form.amount }}" inputmode="decimal" placeholder="0.00" required
+                 data-money-input
+                 {% if errors.amount %}aria-invalid="true" aria-describedby="amount-error"{% endif %}>
+        </div>
+        {% if errors.amount %}
+          <p class="field__error" id="amount-error">{{ errors.amount }}</p>
+        {% else %}
+          <p class="field__hint">
+            Available: {{ current_account.balance_minor|money }} &middot;
+            {{ daily_remaining|money }} left on today's transfer limit.
+          </p>
+        {% endif %}
+      </div>
+
+      <div class="form-row">
+        <div class="field">
+          <label for="category">Category</label>
+          <select class="input input--select" id="category" name="category"
+                  {% if errors.category %}aria-invalid="true" aria-describedby="category-error"{% endif %}>
+            {% for category in categories %}
+              <option value="{{ category }}" {{ "selected" if form.category == category }}>{{ category }}</option>
+            {% endfor %}
+          </select>
+          {% if errors.category %}<p class="field__error" id="category-error">{{ errors.category }}</p>{% endif %}
+        </div>
+        <div class="field">
+          <label for="note">Note <span class="field__optional">optional</span></label>
+          <input class="input" type="text" id="note" name="note" value="{{ form.note }}"
+                 maxlength="140" placeholder="Dinner, rent, a gift...">
+        </div>
+      </div>
+
+      <div class="form-actions">
+        <button class="btn btn--primary" type="submit">
+          Review transfer {{ icon("arrow-right") }}
+        </button>
+        <a class="btn btn--ghost" href="{{ url_for('transactions.index') }}">Cancel</a>
+      </div>
+    </form>
+  </section>
+
+  <aside class="form-aside">
+    <section class="card">
+      <div class="card__head card__head--stack">
+        <div>
+          <p class="card__eyebrow">Today</p>
+          <h2 class="card__title card__title--sm">Transfer allowance</h2>
+        </div>
+        <strong class="aside-big num">{{ daily_remaining|money }}</strong>
+      </div>
+      <div class="progress" role="progressbar" aria-label="Daily transfer limit used"
+           aria-valuemin="0" aria-valuemax="100" aria-valuenow="{{ daily_used_percent }}">
+        <span style="width: {{ daily_used_percent }}%"></span>
+      </div>
+      <p class="aside-caption">Your daily limit is {{ daily_limit_minor|money }} and resets at midnight.</p>
+    </section>
+
+    <section class="card">
+      <div class="card__head">
+        <h2 class="card__title card__title--sm">Saved beneficiaries</h2>
+        <a class="text-link text-link--small" href="{{ url_for('beneficiaries.index') }}">Manage</a>
+      </div>
+      {% if beneficiaries %}
+        <div class="beneficiary-mini-list">
+          {% for person in beneficiaries %}
+            <a class="beneficiary-mini" href="{{ url_for('transfers.form', account=person.account_number) }}">
+              <span class="avatar avatar--sm">{{ person.nickname|initials }}</span>
+              <span class="beneficiary-mini__meta">
+                <strong>{{ person.nickname }}</strong>
+                <span>{{ person.account_number|mask_account }}</span>
+              </span>
+              {{ icon("arrow-right") }}
+            </a>
+          {% endfor %}
+        </div>
+      {% else %}
+        <div class="mini-empty">
+          <span>{{ icon("users") }}</span>
+          <p>No one saved yet. Add a beneficiary after your first transfer.</p>
+          <a class="text-link text-link--small" href="{{ url_for('beneficiaries.add') }}">Add beneficiary</a>
+        </div>
+      {% endif %}
+    </section>
+
+    <section class="aside-note aside-note--soft">
+      {{ icon("lock") }}
+      <p>Transfers above {{ password_threshold_minor|money }} ask for your password again before sending.</p>
+    </section>
+  </aside>
+</div>
+{% endblock %}

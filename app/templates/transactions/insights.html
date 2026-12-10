@@ -1,0 +1,138 @@
+{% extends "base.html" %}
+{% from "partials/icons.html" import icon %}
+{% block title %}Spending insights{% endblock %}
+
+{% block content %}
+<section class="page-head">
+  <div>
+    <p class="eyebrow">Where it goes</p>
+    <h1>Spending insights</h1>
+    <p class="page-head__sub">A simple look at the categories taking the biggest bite.</p>
+  </div>
+  <div class="page-actions">
+    <a class="btn btn--outline" href="{{ url_for('transactions.export_csv', date_from=start if start else '', date_to=end if end else '') }}">{{ icon("download") }} Export CSV</a>
+  </div>
+</section>
+
+<div class="month-bar">
+  <div class="month-nav">
+    <a class="icon-btn icon-btn--subtle" href="{{ url_for('transactions.insights', month=prev_month) }}" aria-label="Previous month">
+      {{ icon("chevron-left") }}
+    </a>
+    <form method="get" action="{{ url_for('transactions.insights') }}">
+      <label class="sr-only" for="month">Insights month</label>
+      <input class="input input--month" type="month" id="month" name="month" value="{{ month }}" max="{{ current }}">
+      <button class="btn btn--outline btn--sm" type="submit">View</button>
+    </form>
+    <a class="icon-btn icon-btn--subtle" href="{{ url_for('transactions.insights', month=next_month) }}" aria-label="Next month">
+      {{ icon("chevron-right") }}
+    </a>
+  </div>
+  <p>{{ month|month_label }}</p>
+</div>
+
+<div class="insight-summary">
+  <article class="insight-stat insight-stat--dark">
+    <span>Total money out</span>
+    <strong class="num">{{ totals.debits|money }}</strong>
+    <p>{{ totals.count }} transaction{{ "" if totals.count == 1 else "s" }} this month</p>
+  </article>
+  <article class="card insight-stat">
+    <span>Average per day</span>
+    <strong class="num">{{ average_daily|money }}</strong>
+    <p>Based on {{ month|month_label }} so far</p>
+  </article>
+  <article class="card insight-stat">
+    <span>Biggest category</span>
+    {% if top_category %}
+      <strong>{{ top_category.name }}</strong>
+      <p>{{ top_category.total|money }} &middot; {{ top_category.percent }}% of spending</p>
+    {% else %}
+      <strong>Nothing yet</strong>
+      <p>No spending recorded this month.</p>
+    {% endif %}
+  </article>
+</div>
+
+<div class="insights-layout">
+  <section class="card">
+    <div class="card__head">
+      <div>
+        <p class="card__eyebrow">{{ month|month_label }}</p>
+        <h2 class="card__title">Money out by category</h2>
+      </div>
+      <span class="card__meta">{{ categories|length }} categor{{ "y" if categories|length == 1 else "ies" }}</span>
+    </div>
+
+    {% if categories %}
+      <div class="category-list">
+        {% for item in categories %}
+          <div class="category-row">
+            <div class="category-row__head">
+              <span class="category-row__name">
+                <i class="category-dot category-dot--{{ item.slug }}"></i>
+                {{ item.name }}
+              </span>
+              <span class="category-row__numbers">
+                <strong class="num">{{ item.total|money }}</strong>
+                <span>{{ item.percent }}%</span>
+              </span>
+            </div>
+            <div class="progress progress--category">
+              <span class="category-bar category-bar--{{ item.slug }}" style="width: {{ item.percent if item.percent > 0 else 2 }}%"></span>
+            </div>
+            <span class="category-row__count">{{ item.count }} transaction{{ "" if item.count == 1 else "s" }}</span>
+          </div>
+        {% endfor %}
+      </div>
+    {% else %}
+      <div class="empty-block">
+        <span>{{ icon("pie") }}</span>
+        <strong>No spending to analyse</strong>
+        <p>Withdrawals and outgoing transfers will appear here, grouped by category.</p>
+        <a class="btn btn--outline btn--sm" href="{{ url_for('transactions.index') }}">View transactions</a>
+      </div>
+    {% endif %}
+  </section>
+
+  <aside class="insights-aside">
+    <section class="card">
+      <h2 class="card__title card__title--sm">In and out</h2>
+      <div class="summary-bars">
+        <div class="summary-bar">
+          <div class="summary-bar__row">
+            <span><i class="dot dot--credit"></i> Money in</span>
+            <strong class="num">{{ totals.credits|money }}</strong>
+          </div>
+          <div class="progress"><span class="progress__credit" style="width: {{ (totals.credits * 100 / (totals.credits + totals.debits))|round|int if (totals.credits + totals.debits) else 0 }}%"></span></div>
+        </div>
+        <div class="summary-bar">
+          <div class="summary-bar__row">
+            <span><i class="dot dot--debit"></i> Money out</span>
+            <strong class="num">{{ totals.debits|money }}</strong>
+          </div>
+          <div class="progress"><span class="progress__debit" style="width: {{ (totals.debits * 100 / (totals.credits + totals.debits))|round|int if (totals.credits + totals.debits) else 0 }}%"></span></div>
+        </div>
+      </div>
+      <div class="net-row">
+        <span>Net movement</span>
+        <strong class="num {{ 'amount--credit' if totals.credits >= totals.debits else 'amount--debit' }}">{{ (totals.credits - totals.debits)|money }}</strong>
+      </div>
+    </section>
+
+    <section class="card tip-card">
+      <span class="tip-card__icon">{{ icon("pie") }}</span>
+      <h2 class="card__title card__title--sm">A small nudge</h2>
+      <p>
+        {% if top_category %}
+          {{ top_category.name }} is your largest category at {{ top_category.percent }}% this month.
+          Try setting a soft cap before your next spend.
+        {% else %}
+          Add categories to withdrawals and transfers to unlock a clearer picture of your habits.
+        {% endif %}
+      </p>
+      <a class="text-link text-link--small" href="{{ url_for('transactions.statements') }}">Open monthly statement {{ icon("arrow-right") }}</a>
+    </section>
+  </aside>
+</div>
+{% endblock %}

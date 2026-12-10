@@ -1,0 +1,60 @@
+<!doctype html>
+<html lang="en" data-theme="light">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>{% block title %}{{ title or "Mintbook" }}{% endblock %} &middot; Mintbook</title>
+  <meta name="description" content="Mintbook is a virtual banking demo with deposits, transfers, statements and spending insights.">
+  <meta name="theme-color" content="#0b3d3a">
+  <link rel="icon" type="image/svg+xml" href="{{ url_for('static', filename='img/favicon.svg') }}">
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/base.css') }}">
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/app.css') }}">
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/pages.css') }}">
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/public.css') }}">
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/print.css') }}" media="print">
+  <script>
+    (function () {
+      try {
+        var saved = localStorage.getItem('mintbook-theme');
+        if (saved === 'dark' || saved === 'light') {
+          document.documentElement.setAttribute('data-theme', saved);
+        }
+      } catch (error) { /* Theme preference is optional. */ }
+    })();
+  </script>
+</head>
+<body class="{{ 'app-body' if current_user else 'public-body' }}">
+  <a class="skip-link" href="#main">Skip to content</a>
+
+  {% if current_user %}
+    <div class="app-shell">
+      {% include "partials/sidebar.html" %}
+      <button class="sidebar-backdrop" type="button" data-sidebar-close aria-label="Close navigation"></button>
+
+      <div class="app-main">
+        {% include "partials/topbar.html" %}
+        <main id="main" class="page">
+          {% include "partials/flash.html" %}
+          {% block content %}{% endblock %}
+        </main>
+        <footer class="app-footer">
+          <p>Mintbook &middot; Virtual banking demo &middot; {{ current_year }}</p>
+          <p>No real money is held or moved here.</p>
+        </footer>
+      </div>
+    </div>
+    {% include "partials/mobile_nav.html" %}
+  {% else %}
+    {% block public_shell %}
+      {% include "partials/public_nav.html" %}
+      {% include "partials/flash.html" %}
+      <main id="main">
+        {% block public_content %}{% endblock %}
+      </main>
+      {% include "partials/public_footer.html" %}
+    {% endblock %}
+  {% endif %}
+
+  <script src="{{ url_for('static', filename='js/app.js') }}" defer></script>
+</body>
+</html>

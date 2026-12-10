@@ -1,0 +1,124 @@
+{% extends "base.html" %}
+{% from "partials/icons.html" import icon %}
+{% block title %}Review transfer{% endblock %}
+
+{% block content %}
+<section class="page-head">
+  <div>
+    <p class="eyebrow">Transfer &middot; Step 2 of 2</p>
+    <h1>Review and confirm</h1>
+    <p class="page-head__sub">Check the details below. Nothing has moved yet.</p>
+  </div>
+  <span class="step-pill">{{ icon("shield") }} Protected transfer</span>
+</section>
+
+<div class="review-layout">
+  <section class="card review-card">
+    <div class="review-recipient">
+      <span class="avatar avatar--lg">{{ recipient_user.full_name|initials }}</span>
+      <div>
+        <span class="review-recipient__label">Sending to</span>
+        <strong>{{ recipient_user.full_name }}</strong>
+        <span class="review-recipient__account">{{ recipient.account_number|spaced_account }}</span>
+      </div>
+      <span class="verified-badge">{{ icon("check") }} Verified</span>
+    </div>
+
+    <div class="review-amount">
+      <span>Amount</span>
+      <strong class="num">{{ pending.amount_minor|money }}</strong>
+      <span>From your available balance of {{ current_account.balance_minor|money }}</span>
+    </div>
+
+    <dl class="detail-list">
+      <div><dt>From</dt><dd>{{ current_user.full_name }} &middot; {{ current_account.account_number|mask_account }}</dd></div>
+      <div><dt>To</dt><dd>{{ recipient_user.full_name }} &middot; {{ recipient.account_number|mask_account }}</dd></div>
+      <div><dt>Category</dt><dd>{{ pending.category }}</dd></div>
+      {% if pending.note %}<div><dt>Note</dt><dd>{{ pending.note }}</dd></div>{% endif %}
+      <div><dt>Fee</dt><dd>{{ 0|money }}</dd></div>
+      <div><dt>Arrives</dt><dd><span class="status status--completed"><span class="status__dot"></span>Instantly</span></dd></div>
+    </dl>
+
+    <form class="form review-form" method="post" action="{{ url_for('transfers.review_post') }}" novalidate>
+      <input type="hidden" name="_csrf_token" value="{{ csrf_token() }}">
+      <input type="hidden" name="nonce" value="{{ pending.nonce }}">
+
+      {% if requires_password %}
+        <div class="password-callout">
+          <span class="password-callout__icon">{{ icon("lock") }}</span>
+          <div>
+            <strong>Confirm with your password</strong>
+            <p>Transfers above {{ threshold_minor|money }} need a quick re-check.</p>
+          </div>
+        </div>
+        <div class="field">
+          <label for="password">Your password</label>
+          <div class="input-group">
+            <span class="input-group__icon">{{ icon("lock") }}</span>
+            <input class="input input--icon input--password" type="password" id="password" name="password"
+                   autocomplete="current-password" placeholder="Enter your password" required
+                   data-password-input
+                   {% if errors.password %}aria-invalid="true" aria-describedby="password-error"{% endif %}>
+            <button class="input-group__button" type="button" data-password-toggle aria-label="Show password" aria-pressed="false">
+              <span class="password-eye">{{ icon("eye") }}</span>
+              <span class="password-eye-off">{{ icon("eye-off") }}</span>
+            </button>
+          </div>
+          {% if errors.password %}<p class="field__error" id="password-error">{{ errors.password }}</p>{% endif %}
+        </div>
+      {% else %}
+        <div class="aside-note aside-note--soft">
+          {{ icon("info") }}
+          <p>No extra password needed under {{ threshold_minor|money }}. Your secure session is enough.</p>
+        </div>
+      {% endif %}
+
+      <button class="btn btn--primary btn--full btn--lg" type="submit">
+        Send {{ pending.amount_minor|money }} {{ icon("send") }}
+      </button>
+    </form>
+
+    <div class="review-secondary">
+      <form method="post" action="{{ url_for('transfers.cancel') }}">
+        <input type="hidden" name="_csrf_token" value="{{ csrf_token() }}">
+        <button class="btn btn--ghost" type="submit">Cancel transfer</button>
+      </form>
+      <a class="text-link" href="{{ url_for('transfers.form', account=pending.account_number, amount='%.2f'|format(pending.amount_minor / 100), note=pending.note, category=pending.category) }}">Edit details</a>
+    </div>
+  </section>
+
+  <aside class="review-aside">
+    <section class="card">
+      <h2 class="card__title card__title--sm">Before you send</h2>
+      <ul class="check-list">
+        <li>{{ icon("check-circle") }} The recipient name matches who you meant.</li>
+        <li>{{ icon("check-circle") }} The account number ends in {{ recipient.account_number[-4:] }}.</li>
+        <li>{{ icon("check-circle") }} You have enough available balance.</li>
+      </ul>
+      <div class="aside-note aside-note--warning">
+        {{ icon("alert") }}
+        <p>Transfers are instant and cannot be reversed once confirmed.</p>
+      </div>
+    </section>
+
+    <section class="card">
+      <div class="card__head card__head--stack">
+        <div>
+          <p class="card__eyebrow">After this transfer</p>
+          <h2 class="card__title card__title--sm">Daily allowance</h2>
+        </div>
+        <strong class="aside-big num">{{ daily_remaining|money }}</strong>
+      </div>
+      <div class="progress progress--thin">
+        <span style="width: {{ daily_used_percent }}%"></span>
+      </div>
+      <p class="aside-caption">Remaining before today's limit. Resets at midnight.</p>
+    </section>
+
+    <div class="secure-note">
+      {{ icon("shield") }}
+      <p>Your transfer is recorded in one atomic database transaction with a unique reference.</p>
+    </div>
+  </aside>
+</div>
+{% endblock %}

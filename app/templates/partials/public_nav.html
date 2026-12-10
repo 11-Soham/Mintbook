@@ -1,0 +1,18 @@
+{% from "partials/icons.html" import icon %}
+<header class="public-nav">
+  <div class="container public-nav__inner">
+    <a class="brand" href="{{ url_for('auth.landing') }}" aria-label="Mintbook home">
+      <img src="{{ url_for('static', filename='img/logo.svg') }}" alt="" width="38" height="38">
+      <span class="brand__word">mintbook</span>
+    </a>
+    <nav class="public-nav__links" aria-label="Public navigation">
+      <a href="{{ url_for('auth.landing') }}#features">Features</a>
+      <a href="{{ url_for('auth.landing') }}#security">Security</a>
+      <a href="{{ url_for('auth.landing') }}#how-it-works">How it works</a>
+    </nav>
+    <div class="public-nav__actions">
+      <a class="btn btn--ghost btn--sm" href="{{ url_for('auth.login') }}">Log in</a>
+      <a class="btn btn--primary btn--sm" href="{{ url_for('auth.signup') }}">Open account</a>
+    </div>
+  </div>
+</header>

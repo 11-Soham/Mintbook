@@ -1,0 +1,22 @@
+{% from "partials/icons.html" import icon %}
+{% with messages = get_flashed_messages(with_categories=true) %}
+  {% if messages %}
+    <div class="toast-stack" aria-live="polite" aria-atomic="true">
+      {% for category, message in messages %}
+        {% set tone = category if category in ["success", "error", "info", "warning"] else "info" %}
+        <div class="toast toast--{{ tone }}" role="{{ 'alert' if tone == 'error' else 'status' }}">
+          <span class="toast__icon">
+            {% if tone == "success" %}{{ icon("check-circle") }}
+            {% elif tone == "error" %}{{ icon("alert") }}
+            {% elif tone == "warning" %}{{ icon("alert") }}
+            {% else %}{{ icon("info") }}{% endif %}
+          </span>
+          <p>{{ message }}</p>
+          <button class="toast__close" type="button" data-dismiss-toast aria-label="Dismiss notification">
+            {{ icon("x") }}
+          </button>
+        </div>
+      {% endfor %}
+    </div>
+  {% endif %}
+{% endwith %}

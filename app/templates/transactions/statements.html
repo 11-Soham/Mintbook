@@ -1,0 +1,133 @@
+{% extends "base.html" %}
+{% from "partials/icons.html" import icon %}
+{% block title %}Statements{% endblock %}
+
+{% block content %}
+<section class="page-head no-print">
+  <div>
+    <p class="eyebrow">Monthly paperwork</p>
+    <h1>Statements</h1>
+    <p class="page-head__sub">A clean monthly record you can print or save as a PDF.</p>
+  </div>
+  <div class="page-actions">
+    <a class="btn btn--outline" href="{{ url_for('transactions.export_csv', date_from=start, date_to=end) }}">{{ icon("download") }} Export month</a>
+    <button class="btn btn--primary" type="button" data-print-page>{{ icon("printer") }} Print / Save PDF</button>
+  </div>
+</section>
+
+<div class="statement-controls no-print">
+  <div class="month-nav">
+    <a class="icon-btn icon-btn--subtle" href="{{ url_for('transactions.statements', month=prev_month) }}" aria-label="Previous month">
+      {{ icon("chevron-left") }}
+    </a>
+    <form method="get" action="{{ url_for('transactions.statements') }}">
+      <label class="sr-only" for="month">Statement month</label>
+      <input class="input input--month" type="month" id="month" name="month" value="{{ month }}" max="{{ current }}">
+      <button class="btn btn--outline btn--sm" type="submit">View</button>
+    </form>
+    <a class="icon-btn icon-btn--subtle" href="{{ url_for('transactions.statements', month=next_month) }}" aria-label="Next month">
+      {{ icon("chevron-right") }}
+    </a>
+  </div>
+  <p>Showing {{ month|month_label }}</p>
+</div>
+
+<article class="statement-doc">
+  <header class="statement-head">
+    <div class="brand">
+      <img src="{{ url_for('static', filename='img/logo.svg') }}" alt="" width="42" height="42">
+      <span class="brand__word">mintbook</span>
+    </div>
+    <div class="statement-head__right">
+      <h2>Monthly statement</h2>
+      <p>{{ month|month_label }}</p>
+    </div>
+  </header>
+
+  <div class="statement-meta">
+    <div>
+      <span>Account holder</span>
+      <strong>{{ current_user.full_name }}</strong>
+    </div>
+    <div>
+      <span>Account number</span>
+      <strong class="mono">{{ current_account.account_number|spaced_account }}</strong>
+    </div>
+    <div>
+      <span>Period</span>
+      <strong>{{ start|date_only }} &ndash; {{ end|date_only }}</strong>
+    </div>
+    <div>
+      <span>Currency</span>
+      <strong>INR ({{ currency_symbol }}), virtual</strong>
+    </div>
+  </div>
+
+  <div class="statement-summary">
+    <div>
+      <span>Opening balance</span>
+      <strong class="num">{{ opening|money }}</strong>
+    </div>
+    <div>
+      <span>Money in</span>
+      <strong class="num amount--credit">{{ totals.credits|money }}</strong>
+    </div>
+    <div>
+      <span>Money out</span>
+      <strong class="num amount--debit">{{ totals.debits|money }}</strong>
+    </div>
+    <div class="statement-summary__closing">
+      <span>Closing balance</span>
+      <strong class="num">{{ closing|money }}</strong>
+    </div>
+  </div>
+
+  <div class="statement-table-wrap">
+    <table class="data-table statement-table">
+      <thead>
+        <tr>
+          <th scope="col">Date</th>
+          <th scope="col">Description</th>
+          <th scope="col">Reference</th>
+          <th scope="col">Type</th>
+          <th scope="col" class="num">Amount</th>
+          <th scope="col" class="num">Balance</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for tx in transactions %}
+          <tr>
+            <td>{{ tx.created_at|date_only }}</td>
+            <td>
+              {{ tx.description }}
+              {% if tx.note %}<span class="statement-table__note">{{ tx.note }}</span>{% endif %}
+            </td>
+            <td class="mono statement-table__ref">{{ tx.reference }}</td>
+            <td>{{ tx.type|capitalize }}</td>
+            <td class="num">
+              <span class="amount amount--{{ tx.type }}">
+                {{ "+" if tx.type == "credit" else "−" }} {{ tx.amount_minor|money }}
+              </span>
+            </td>
+            <td class="num">{{ tx.balance_after_minor|money }}</td>
+          </tr>
+        {% else %}
+          <tr>
+            <td colspan="6" class="statement-empty">
+              No transactions in {{ month|month_label }}. Try another month.
+            </td>
+          </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+
+  <footer class="statement-foot">
+    <div>
+      <strong>{{ totals.count }} transaction{{ "" if totals.count == 1 else "s" }}</strong>
+      <p>Generated for {{ current_user.full_name }} on {{ current_year }}.</p>
+    </div>
+    <p>Mintbook virtual banking &middot; This statement is for an educational demo and is not a real financial document.</p>
+  </footer>
+</article>
+{% endblock %}

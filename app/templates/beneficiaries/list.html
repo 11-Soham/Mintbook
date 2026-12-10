@@ -1,0 +1,64 @@
+{% extends "base.html" %}
+{% from "partials/icons.html" import icon %}
+{% block title %}Beneficiaries{% endblock %}
+
+{% block content %}
+<section class="page-head">
+  <div>
+    <p class="eyebrow">People you pay</p>
+    <h1>Beneficiaries</h1>
+    <p class="page-head__sub">Save the people you send money to often, then pay them in one click.</p>
+  </div>
+  <a class="btn btn--primary" href="{{ url_for('beneficiaries.add') }}">{{ icon("plus") }} Add beneficiary</a>
+</section>
+
+{% if beneficiaries %}
+  <div class="beneficiary-grid">
+    {% for person in beneficiaries %}
+      <article class="card beneficiary-card">
+        <div class="beneficiary-card__head">
+          <span class="avatar avatar--lg avatar--tone-{{ loop.index0 % 4 }}">{{ person.nickname|initials }}</span>
+          <div>
+            <h2>{{ person.nickname }}</h2>
+            <p>{{ person.recipient_name }}</p>
+          </div>
+          <a class="icon-btn icon-btn--subtle" href="{{ url_for('beneficiaries.edit', beneficiary_id=person.id) }}" aria-label="Edit {{ person.nickname }}">
+            {{ icon("edit") }}
+          </a>
+        </div>
+
+        <div class="beneficiary-card__account">
+          <span>Mintbook account</span>
+          <strong class="mono">{{ person.account_number|spaced_account }}</strong>
+        </div>
+
+        <div class="beneficiary-card__meta">
+          <span>Saved {{ person.created_at|date_only }}</span>
+          <span class="status status--completed"><span class="status__dot"></span>Verified</span>
+        </div>
+
+        <div class="beneficiary-card__actions">
+          <a class="btn btn--primary btn--sm" href="{{ url_for('transfers.form', account=person.account_number) }}">
+            {{ icon("send") }} Send money
+          </a>
+          <a class="btn btn--outline btn--sm" href="{{ url_for('beneficiaries.edit', beneficiary_id=person.id) }}">Edit</a>
+          <form method="post" action="{{ url_for('beneficiaries.delete', beneficiary_id=person.id) }}"
+                data-confirm="Remove {{ person.nickname }} from your saved beneficiaries?">
+            <input type="hidden" name="_csrf_token" value="{{ csrf_token() }}">
+            <button class="icon-btn icon-btn--danger" type="submit" aria-label="Delete {{ person.nickname }}">
+              {{ icon("trash") }}
+            </button>
+          </form>
+        </div>
+      </article>
+    {% endfor %}
+  </div>
+{% else %}
+  <section class="card empty-card">
+    <span class="empty-card__icon">{{ icon("users") }}</span>
+    <h2>No beneficiaries yet</h2>
+    <p>Once you save someone, their verified name and account appear here for quick, confident payments.</p>
+    <a class="btn btn--primary" href="{{ url_for('beneficiaries.add') }}">{{ icon("plus") }} Add your first beneficiary</a>
+  </section>
+{% endif %}
+{% endblock %}

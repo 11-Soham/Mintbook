@@ -1,0 +1,35 @@
+{% extends "base.html" %}
+{% from "partials/icons.html" import icon %}
+{% block title %}Page not found{% endblock %}
+
+{% block content %}
+<div class="error-page">
+  <div class="error-page__art">
+    <span class="error-page__code">404</span>
+    <span class="error-page__icon">{{ icon("search") }}</span>
+  </div>
+  <p class="eyebrow">Lost the trail</p>
+  <h1>We couldn't find that page</h1>
+  <p>The link may be old, or the page may have moved. Your money is exactly where you left it.</p>
+  <div class="error-page__actions">
+    <a class="btn btn--primary" href="{{ url_for('dashboard.index') }}">{{ icon("home") }} Back to dashboard</a>
+    <a class="btn btn--outline" href="{{ url_for('transactions.index') }}">View transactions</a>
+  </div>
+</div>
+{% endblock %}
+
+{% block public_content %}
+<div class="error-page">
+  <div class="error-page__art">
+    <span class="error-page__code">404</span>
+    <span class="error-page__icon">{{ icon("search") }}</span>
+  </div>
+  <p class="eyebrow">Lost the trail</p>
+  <h1>We couldn't find that page</h1>
+  <p>The link may be old, or the page may have moved. Head back to the home page to keep exploring.</p>
+  <div class="error-page__actions">
+    <a class="btn btn--primary" href="{{ url_for('auth.landing') }}">{{ icon("home") }} Back to home</a>
+    <a class="btn btn--outline" href="{{ url_for('auth.login') }}">Log in</a>
+  </div>
+</div>
+{% endblock %}

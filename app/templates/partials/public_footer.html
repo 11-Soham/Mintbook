@@ -1,0 +1,32 @@
+{% from "partials/icons.html" import icon %}
+<footer class="public-footer">
+  <div class="container public-footer__grid">
+    <div class="public-footer__brand">
+      <a class="brand" href="{{ url_for('auth.landing') }}" aria-label="Mintbook home">
+        <img src="{{ url_for('static', filename='img/logo.svg') }}" alt="" width="34" height="34">
+        <span class="brand__word">mintbook</span>
+      </a>
+      <p>A virtual banking playground for learning how money moves, without risking a rupee.</p>
+    </div>
+    <div class="public-footer__col">
+      <h2>Product</h2>
+      <a href="{{ url_for('auth.landing') }}#features">Features</a>
+      <a href="{{ url_for('auth.landing') }}#security">Security</a>
+      <a href="{{ url_for('auth.signup') }}">Open an account</a>
+    </div>
+    <div class="public-footer__col">
+      <h2>Account</h2>
+      <a href="{{ url_for('auth.login') }}">Log in</a>
+      <a href="{{ url_for('auth.signup') }}">Sign up</a>
+      <a href="{{ url_for('auth.landing') }}#how-it-works">How it works</a>
+    </div>
+    <div class="public-footer__col">
+      <h2>Good to know</h2>
+      <p class="public-footer__note">Mintbook is an educational project. It is not a bank and has no connection to real funds, cards or payment networks.</p>
+    </div>
+  </div>
+  <div class="container public-footer__bottom">
+    <p>&copy; {{ current_year }} Mintbook. Built as an open-source portfolio project.</p>
+    <p>Made with care &middot; MIT licensed</p>
+  </div>
+</footer>

@@ -1,0 +1,41 @@
+{% from "partials/icons.html" import icon %}
+{% if pages and pages > 1 %}
+  {% set window_start = [1, page - 2]|max %}
+  {% set window_end = [pages, window_start + 4]|min %}
+  {% set window_start = [1, window_end - 4]|max %}
+  <nav class="pagination" aria-label="Pagination">
+    {% if page > 1 %}
+      <a class="pagination__step" href="{{ url_with_page(page - 1) }}" rel="prev">
+        {{ icon("chevron-left") }}<span>Prev</span>
+      </a>
+    {% else %}
+      <span class="pagination__step is-disabled">{{ icon("chevron-left") }}<span>Prev</span></span>
+    {% endif %}
+
+    <div class="pagination__pages">
+      {% if window_start > 1 %}
+        <a class="pagination__page" href="{{ url_with_page(1) }}">1</a>
+        {% if window_start > 2 %}<span class="pagination__ellipsis">&hellip;</span>{% endif %}
+      {% endif %}
+      {% for number in range(window_start, window_end + 1) %}
+        {% if number == page %}
+          <span class="pagination__page is-current" aria-current="page">{{ number }}</span>
+        {% else %}
+          <a class="pagination__page" href="{{ url_with_page(number) }}">{{ number }}</a>
+        {% endif %}
+      {% endfor %}
+      {% if window_end < pages %}
+        {% if window_end < pages - 1 %}<span class="pagination__ellipsis">&hellip;</span>{% endif %}
+        <a class="pagination__page" href="{{ url_with_page(pages) }}">{{ pages }}</a>
+      {% endif %}
+    </div>
+
+    {% if page < pages %}
+      <a class="pagination__step" href="{{ url_with_page(page + 1) }}" rel="next">
+        <span>Next</span>{{ icon("chevron-right") }}
+      </a>
+    {% else %}
+      <span class="pagination__step is-disabled"><span>Next</span>{{ icon("chevron-right") }}</span>
+    {% endif %}
+  </nav>
+{% endif %}

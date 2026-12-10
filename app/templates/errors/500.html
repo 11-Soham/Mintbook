@@ -1,0 +1,35 @@
+{% extends "base.html" %}
+{% from "partials/icons.html" import icon %}
+{% block title %}Something went wrong{% endblock %}
+
+{% block content %}
+<div class="error-page">
+  <div class="error-page__art error-page__art--warm">
+    <span class="error-page__code">500</span>
+    <span class="error-page__icon">{{ icon("alert") }}</span>
+  </div>
+  <p class="eyebrow">A small hiccup</p>
+  <h1>Something went wrong on our side</h1>
+  <p>Your balances are safe. Please refresh the page or head back to the dashboard and try again.</p>
+  <div class="error-page__actions">
+    <a class="btn btn--primary" href="{{ url_for('dashboard.index') }}">{{ icon("home") }} Back to dashboard</a>
+    <a class="btn btn--outline" href="{{ url_for('transactions.index') }}">View transactions</a>
+  </div>
+</div>
+{% endblock %}
+
+{% block public_content %}
+<div class="error-page">
+  <div class="error-page__art error-page__art--warm">
+    <span class="error-page__code">500</span>
+    <span class="error-page__icon">{{ icon("alert") }}</span>
+  </div>
+  <p class="eyebrow">A small hiccup</p>
+  <h1>Something went wrong on our side</h1>
+  <p>Please refresh the page or return home and try again. No real money is ever at risk here.</p>
+  <div class="error-page__actions">
+    <a class="btn btn--primary" href="{{ url_for('auth.landing') }}">{{ icon("home") }} Back to home</a>
+    <a class="btn btn--outline" href="{{ url_for('auth.login') }}">Log in</a>
+  </div>
+</div>
+{% endblock %}

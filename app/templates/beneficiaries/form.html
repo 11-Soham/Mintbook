@@ -1,0 +1,90 @@
+{% extends "base.html" %}
+{% from "partials/icons.html" import icon %}
+{% block title %}{{ "Edit beneficiary" if beneficiary else "Add beneficiary" }}{% endblock %}
+
+{% block content %}
+<section class="page-head">
+  <div>
+    <p class="eyebrow">Beneficiaries</p>
+    <h1>{{ "Edit beneficiary" if beneficiary else "Add a beneficiary" }}</h1>
+    <p class="page-head__sub">We check the account number and show the registered name before saving.</p>
+  </div>
+  <a class="btn btn--ghost" href="{{ url_for('beneficiaries.index') }}">{{ icon("arrow-left") }} Back to beneficiaries</a>
+</section>
+
+<div class="form-layout">
+  <section class="card">
+    <form class="form" method="post"
+          action="{{ url_for('beneficiaries.edit', beneficiary_id=beneficiary.id) if beneficiary else url_for('beneficiaries.add') }}"
+          novalidate>
+      <input type="hidden" name="_csrf_token" value="{{ csrf_token() }}">
+
+      <div class="field">
+        <label for="nickname">Nickname</label>
+        <input class="input" type="text" id="nickname" name="nickname" value="{{ form.nickname }}"
+               maxlength="40" placeholder="e.g. Priya, Landlord, Mum" required
+               {% if errors.nickname %}aria-invalid="true" aria-describedby="nickname-error"{% endif %}>
+        {% if errors.nickname %}
+          <p class="field__error" id="nickname-error">{{ errors.nickname }}</p>
+        {% else %}
+          <p class="field__hint">A short, recognisable name for your list.</p>
+        {% endif %}
+      </div>
+
+      <div class="field">
+        <label for="account_number">Mintbook account number</label>
+        <div class="input-group">
+          <span class="input-group__icon">{{ icon("bank") }}</span>
+          <input class="input input--icon" type="text" id="account_number" name="account_number"
+                 value="{{ form.account_number }}" inputmode="numeric" autocomplete="off"
+                 placeholder="12-digit account number" required
+                 {% if errors.account_number %}aria-invalid="true" aria-describedby="account-error"{% endif %}>
+        </div>
+        {% if errors.account_number %}
+          <p class="field__error" id="account-error">{{ errors.account_number }}</p>
+        {% elif beneficiary %}
+          <p class="verified-chip">{{ icon("check-circle") }} {{ beneficiary.recipient_name }}</p>
+        {% else %}
+          <p class="field__hint">Ask the person for the 12-digit number shown on their Mintbook card.</p>
+        {% endif %}
+      </div>
+
+      <div class="form-actions">
+        <button class="btn btn--primary" type="submit">
+          {{ icon("check") }} {{ "Save changes" if beneficiary else "Save beneficiary" }}
+        </button>
+        <a class="btn btn--ghost" href="{{ url_for('beneficiaries.index') }}">Cancel</a>
+      </div>
+    </form>
+
+    {% if beneficiary %}
+      <div class="form-danger-row">
+        <div>
+          <strong>Remove this beneficiary</strong>
+          <p>This only removes them from your saved list. Past transactions stay.</p>
+        </div>
+        <form method="post" action="{{ url_for('beneficiaries.delete', beneficiary_id=beneficiary.id) }}"
+              data-confirm="Remove {{ beneficiary.nickname }} from your saved beneficiaries?">
+          <input type="hidden" name="_csrf_token" value="{{ csrf_token() }}">
+          <button class="btn btn--danger-outline btn--sm" type="submit">{{ icon("trash") }} Remove</button>
+        </form>
+      </div>
+    {% endif %}
+  </section>
+
+  <aside class="form-aside">
+    <section class="card">
+      <h2 class="card__title card__title--sm">How we verify</h2>
+      <ol class="step-list">
+        <li><span>1</span><p>We look up the 12-digit account in Mintbook.</p></li>
+        <li><span>2</span><p>The registered account holder's name is shown for confirmation.</p></li>
+        <li><span>3</span><p>Only then do we save the beneficiary to your list.</p></li>
+      </ol>
+      <div class="aside-note">
+        {{ icon("info") }}
+        <p>You can only save active Mintbook accounts. Your own account cannot be saved.</p>
+      </div>
+    </section>
+  </aside>
+</div>
+{% endblock %}

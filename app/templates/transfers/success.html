@@ -1,0 +1,42 @@
+{% extends "base.html" %}
+{% from "partials/icons.html" import icon %}
+{% block title %}Transfer sent{% endblock %}
+
+{% block content %}
+<div class="success-wrap">
+  <section class="success-card">
+    <div class="success-mark">
+      <span class="success-mark__ring"></span>
+      {{ icon("check") }}
+    </div>
+    <p class="eyebrow">Transfer complete</p>
+    <h1>Money sent</h1>
+    <p class="success-card__lead">The money is already in their account. A receipt is ready for your records.</p>
+
+    <div class="success-amount num">{{ transaction.amount_minor|money }}</div>
+    <div class="success-recipient">
+      <span class="avatar">{{ transaction.counterparty_name|initials }}</span>
+      <div>
+        <span>Sent to</span>
+        <strong>{{ transaction.counterparty_name }}</strong>
+        <span>{{ transaction.counterparty_account|mask_account }}</span>
+      </div>
+    </div>
+
+    <dl class="detail-list detail-list--compact">
+      <div><dt>Reference</dt><dd class="mono">{{ transaction.reference }}</dd></div>
+      <div><dt>Date</dt><dd>{{ transaction.created_at|dt }}</dd></div>
+      <div><dt>Category</dt><dd>{{ transaction.category or "Other" }}</dd></div>
+      <div><dt>Fee</dt><dd>{{ 0|money }}</dd></div>
+    </dl>
+
+    <div class="success-actions">
+      <a class="btn btn--primary" href="{{ url_for('transactions.receipt', reference=transaction.reference) }}">
+        {{ icon("receipt") }} View receipt
+      </a>
+      <a class="btn btn--outline" href="{{ url_for('transfers.form') }}">Send another</a>
+      <a class="btn btn--ghost" href="{{ url_for('dashboard.index') }}">Back to dashboard</a>
+    </div>
+  </section>
+</div>
+{% endblock %}

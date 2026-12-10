@@ -1,0 +1,80 @@
+{% extends "base.html" %}
+{% from "partials/icons.html" import icon %}
+{% block title %}Receipt {{ transaction.reference }}{% endblock %}
+
+{% block content %}
+<div class="receipt-page">
+  <div class="receipt-toolbar no-print">
+    <a class="btn btn--ghost" href="{{ url_for('transactions.index') }}">{{ icon("arrow-left") }} Back to transactions</a>
+    <button class="btn btn--outline" type="button" data-print-page>{{ icon("printer") }} Print receipt</button>
+  </div>
+
+  {% if is_new %}
+    <div class="inline-success no-print">
+      <span>{{ icon("check-circle") }}</span>
+      <div>
+        <strong>Transaction complete</strong>
+        <p>Your receipt is saved. Print it or come back to it from transaction history.</p>
+      </div>
+    </div>
+  {% endif %}
+
+  <article class="receipt" aria-label="Transaction receipt">
+    <header class="receipt__head">
+      <div class="brand">
+        <img src="{{ url_for('static', filename='img/logo.svg') }}" alt="" width="40" height="40">
+        <span class="brand__word">mintbook</span>
+      </div>
+      <div class="receipt__head-meta">
+        <span class="receipt__label">Transaction receipt</span>
+        <span class="status status--{{ transaction.status }}">
+          <span class="status__dot"></span>{{ transaction.status|capitalize }}
+        </span>
+      </div>
+    </header>
+
+    <div class="receipt__rule"></div>
+
+    <div class="receipt__amount-block">
+      <span>{{ "Money in" if transaction.type == "credit" else "Money out" }}</span>
+      <strong class="num {{ 'amount--credit' if transaction.type == 'credit' else 'amount--debit' }}">
+        {{ "+" if transaction.type == "credit" else "−" }} {{ transaction.amount_minor|money }}
+      </strong>
+      <p>{{ transaction.description }}</p>
+    </div>
+
+    <dl class="receipt__details">
+      <div><dt>Reference</dt><dd class="mono">{{ transaction.reference }}</dd></div>
+      <div><dt>Date and time</dt><dd>{{ transaction.created_at|dt }}</dd></div>
+      <div><dt>Type</dt><dd>{{ transaction.type|capitalize }}</dd></div>
+      <div><dt>Category</dt><dd>{{ transaction.category or "Other" }}</dd></div>
+      {% if transaction.counterparty_name %}
+        <div><dt>{{ "To" if transaction.type == "debit" else "From" }}</dt><dd>{{ transaction.counterparty_name }}</dd></div>
+        <div><dt>Account</dt><dd>{{ transaction.counterparty_account|spaced_account }}</dd></div>
+      {% endif %}
+      <div><dt>Note</dt><dd>{{ transaction.note or "No note added" }}</dd></div>
+      <div><dt>Status</dt><dd><span class="status status--{{ transaction.status }}"><span class="status__dot"></span>{{ transaction.status|capitalize }}</span></dd></div>
+    </dl>
+
+    <div class="receipt__tear" aria-hidden="true">
+      <span></span>
+    </div>
+
+    <div class="receipt__balance">
+      <div>
+        <span>Balance after this transaction</span>
+        <strong class="num">{{ transaction.balance_after_minor|money }}</strong>
+      </div>
+      <span class="receipt__stamp">RECORDED</span>
+    </div>
+
+    <footer class="receipt__foot">
+      <p>This is a receipt for a virtual transaction in the Mintbook educational demo. It is not a real financial document.</p>
+      <div class="receipt__barcode" aria-hidden="true">
+        {% for _ in range(34) %}<span></span>{% endfor %}
+      </div>
+      <p class="mono">{{ transaction.reference }}</p>
+    </footer>
+  </article>
+</div>
+{% endblock %}

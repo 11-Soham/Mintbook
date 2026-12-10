@@ -1,0 +1,48 @@
+{% extends "base.html" %}
+{% from "partials/icons.html" import icon %}
+{% block title %}{{ title }}{% endblock %}
+
+{% block public_shell %}
+<div class="auth-shell">
+  <aside class="auth-aside">
+    <a class="brand brand--light" href="{{ url_for('auth.landing') }}" aria-label="Mintbook home">
+      <img src="{{ url_for('static', filename='img/logo.svg') }}" alt="" width="38" height="38">
+      <span class="brand__word">mintbook</span>
+    </a>
+
+    <div class="auth-aside__body">
+      <p class="eyebrow eyebrow--mint"><span class="eyebrow__dot"></span> Virtual banking</p>
+      <h2>Good money habits start with a safe place to practise.</h2>
+      <p>Deposit, withdraw, transfer and review your spending &mdash; all with virtual funds and a clean, calm interface.</p>
+      <ul class="auth-benefits">
+        <li>{{ icon("check-circle") }} A real ledger behind every balance</li>
+        <li>{{ icon("check-circle") }} Instant transfers between accounts</li>
+        <li>{{ icon("check-circle") }} Printable receipts and monthly statements</li>
+      </ul>
+    </div>
+
+    <div class="auth-aside__card">
+      <div class="auth-aside__card-top">
+        <span>Savings balance</span>
+        <span class="auth-aside__pill">Virtual</span>
+      </div>
+      <strong>&#8377;84,250<span>.00</span></strong>
+      <div class="auth-aside__card-bottom">
+        <span>&bull;&bull;&bull;&bull; 4821</span>
+        <span class="mini-bar mini-bar--light"><span style="width: 72%"></span></span>
+      </div>
+    </div>
+
+    <p class="auth-aside__foot">An educational project. No real money is held or moved.</p>
+  </aside>
+
+  <main id="main" class="auth-main">
+    <a class="auth-back" href="{{ url_for('auth.landing') }}">{{ icon("arrow-left") }} Back to home</a>
+    {% include "partials/flash.html" %}
+    <div class="auth-panel">
+      {% block auth_content %}{% endblock %}
+    </div>
+    <p class="auth-legal">Mintbook is a virtual bank demo &middot; Not a real financial institution</p>
+  </main>
+</div>
+{% endblock %}

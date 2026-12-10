@@ -1,0 +1,64 @@
+{% extends "base.html" %}
+{% from "partials/icons.html" import icon %}
+{% block title %}Security activity{% endblock %}
+
+{% block content %}
+<section class="page-head">
+  <div>
+    <p class="eyebrow">Security</p>
+    <h1>Security activity</h1>
+    <p class="page-head__sub">Recent logins to your Mintbook account, with time and IP address.</p>
+  </div>
+  <a class="btn btn--ghost" href="{{ url_for('profile.index') }}">{{ icon("arrow-left") }} Back to profile</a>
+</section>
+
+<div class="profile-layout">
+  <section class="card card--flush">
+    <div class="card__head card__head--padded">
+      <div>
+        <p class="card__eyebrow">Recent activity</p>
+        <h2 class="card__title">Login history</h2>
+      </div>
+      <span class="card__meta">Last {{ events|length }} login{{ "" if events|length == 1 else "s" }}</span>
+    </div>
+
+    {% if events %}
+      <div class="activity-list">
+        {% for event in events %}
+          <div class="activity-row">
+            <span class="activity-row__icon">{{ icon("clock") }}</span>
+            <div class="activity-row__body">
+              <div class="activity-row__title">
+                <strong>Successful login</strong>
+                {% if loop.first %}<span class="tag tag--mint">Most recent</span>{% endif %}
+              </div>
+              <span>{{ event.created_at|dt }}</span>
+              <span class="activity-row__agent">{{ event.user_agent|truncate(90) if event.user_agent else "Unknown browser" }}</span>
+            </div>
+            <span class="activity-row__ip mono">{{ event.ip_address or "Unknown" }}</span>
+          </div>
+        {% endfor %}
+      </div>
+    {% else %}
+      <div class="empty-block">
+        <span>{{ icon("clock") }}</span>
+        <strong>No login history yet</strong>
+        <p>Your next login will appear here.</p>
+      </div>
+    {% endif %}
+  </section>
+
+  <aside class="profile-aside">
+    <section class="card">
+      <h2 class="card__title card__title--sm">Was this you?</h2>
+      <p class="card__body-text">If you see a login you don't recognise, change your password right away.</p>
+      <a class="btn btn--primary btn--full btn--sm" href="{{ url_for('profile.change_password') }}">{{ icon("lock") }} Change password</a>
+    </section>
+
+    <section class="aside-note aside-note--soft">
+      {{ icon("shield") }}
+      <p>Mintbook locks login for 15 minutes after five failed attempts. Sessions are protected with signed cookies.</p>
+    </section>
+  </aside>
+</div>
+{% endblock %}

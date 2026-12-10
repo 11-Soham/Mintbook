@@ -1,0 +1,13 @@
+# Screenshot placeholders
+
+Add PNG screenshots here before publishing the repository. Suggested set:
+
+- `landing.png` — public landing page
+- `dashboard.png` — balance card and recent activity
+- `transfer-review.png` — recipient verification step
+- `transactions.png` — filtered history
+- `insights.png` — category breakdown
+- `receipt.png` — printable receipt
+- `dark-theme.png` — dashboard in dark mode
+
+Keep images around 1440px wide and optimise them before committing.
