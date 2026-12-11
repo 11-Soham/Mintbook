@@ -358,7 +358,7 @@ Before exposing a similar app to the internet, you would additionally need:
 
 ## License
 
-Released under the [MIT License](LICENSE). Copyright © 2026.
+MIT © 2026 Soham Parab. See [LICENSE](LICENSE).
 
 ---
 
