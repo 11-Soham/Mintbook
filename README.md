@@ -107,7 +107,7 @@ python scripts\seed_demo_data.py
 python scripts\seed_demo_data.py --reset
 ```
 
-The demo accounts are `demo@mintbook.app` and `priya@mintbook.app`, both with the password `Mintbook@123`. The script prints their generated account numbers.
+The seed script creates `demo@mintbook.app` and `priya@mintbook.app`, prints their login credentials and generated account numbers, and can rebuild the demo data with `--reset`.
 
 Run the test suite with:
 
@@ -117,7 +117,7 @@ python -m pytest -q
 
 ## Usage
 1. Start the app with `python run.py` and open <http://127.0.0.1:5000>.
-2. Optionally run `python scripts/seed_demo_data.py` and log in with `demo@mintbook.app` / `Mintbook@123`, or create a new account from the signup page to receive the welcome bonus.
+2. Optionally run `python scripts/seed_demo_data.py` and log in with the demo credentials it prints, or create a new account from the signup page to receive the welcome bonus.
 3. Use the dashboard to review the available balance, monthly totals, spending split, recent transactions and remaining daily transfer allowance.
 4. Add virtual money with Deposit or withdraw it with Withdraw by entering an amount, optional note and, for withdrawals, a category.
 5. Send a transfer from the Transfer page using a recipient's 12-digit account number or a saved beneficiary, review the details, confirm (re-entering the password when required) and view the success page.
@@ -178,9 +178,8 @@ mintbook/
 - Add budgets and category limits with spending alerts.
 
 ## License
+This project is licensed under the MIT License. See the [LICENSE](LICENSE) file for details.
 
-MIT © 2026 Soham Parab. See [LICENSE](LICENSE).
-
----
-
-**Mintbook is a virtual bank for learning and demonstration. It is not affiliated with any financial institution and must not be used to hold or move real money.**
+## Author
+**Soham Parab**
+[GitHub](https://github.com/11-Soham) · [LinkedIn](https://www.linkedin.com/in/soham-parab-5b8b40458)
